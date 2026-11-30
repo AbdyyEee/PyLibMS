@@ -2,9 +2,6 @@ from typing import Callable
 
 from lms.common.field.lms_datatype import (
     LMS_DataType,
-    is_bool_datatype,
-    is_enum_datatype,
-    is_number_datatype,
 )
 from lms.common.field.lms_field import LMS_Field
 from lms.fileio.io import FileReader, FileWriter
@@ -45,6 +42,8 @@ def read_field(
                 value = bool(read_variable_width_value())
             else:
                 value = bool(reader.read_uint8())
+        case _:
+            raise ValueError(f"Unsupported datatype: {definition.datatype}")
 
     return LMS_Field(value, definition)
 
@@ -54,30 +53,33 @@ def write_field(
     field: LMS_Field,
     write_variable_width_value: Callable | None = None,
 ) -> None:
-    if is_number_datatype(field.value, field.datatype):
-        write_functions: dict[LMS_DataType, Callable] = {
-            LMS_DataType.UINT8: writer.write_uint8,
-            LMS_DataType.INT8: writer.write_int8,
-            LMS_DataType.UINT16: writer.write_uint16,
-            LMS_DataType.INT16: writer.write_int16,
-            LMS_DataType.UINT32: writer.write_uint32,
-            LMS_DataType.INT32: writer.write_int32,
-            LMS_DataType.FLOAT32: writer.write_float32,
-            LMS_DataType.DOUBLE: writer.write_double,
-        }
-        write_functions[field.datatype](field.value)
-        return
-
-    if is_enum_datatype(field.value, field.datatype):
-        value = list(field.enum_members.values()).index(field.value)
-        if write_variable_width_value is not None:
-            write_variable_width_value(value)
-        else:
-            writer.write_uint8(value)
-    elif is_bool_datatype(field.value, field.datatype):
-        if write_variable_width_value is not None:
-            write_variable_width_value(bool(field.value))
-        else:
-            writer.write_uint8(bool(field.value))
-    else:
-        raise ValueError(f"Unsupported datatype: {field.datatype}")
+    match field.datatype:
+        case LMS_DataType.UINT8:
+            writer.write_uint8(field.value)
+        case LMS_DataType.UINT16:
+            writer.write_uint16(field.value)
+        case LMS_DataType.UINT32:
+            writer.write_uint32(field.value)
+        case LMS_DataType.INT8:
+            writer.write_int8(field.value)
+        case LMS_DataType.INT16:
+            writer.write_int16(field.value)
+        case LMS_DataType.INT32:
+            writer.write_int32(field.value)
+        case LMS_DataType.FLOAT32:
+            writer.write_float32(field.value)
+        case LMS_DataType.DOUBLE:
+            writer.write_double(field.value)
+        case LMS_DataType.ENUM:
+            value = list(field.enum_members.values()).index(field.value)
+            if write_variable_width_value is not None:
+                write_variable_width_value(value)
+            else:
+                writer.write_uint8(value)
+        case LMS_DataType.BOOL:
+            if write_variable_width_value is not None:
+                write_variable_width_value(bool(field.value))
+            else:
+                writer.write_uint8(bool(field.value))
+        case _:
+            raise ValueError(f"Unsupported datatype: {field.datatype}")

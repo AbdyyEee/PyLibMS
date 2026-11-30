@@ -230,7 +230,3 @@ class LMS_DecodedTag:
 
 LMS_ControlTag: TypeAlias = LMS_EncodedTag | LMS_DecodedTag
 
-
-def is_tag(obj: object) -> TypeGuard[LMS_ControlTag]:
-    """Typeguard to narrow tag objects."""
-    return isinstance(obj, (LMS_EncodedTag, LMS_DecodedTag))

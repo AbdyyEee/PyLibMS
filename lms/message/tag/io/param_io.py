@@ -70,7 +70,7 @@ def write_decoded_parameters(
 
     for field in parameters:
         try:
-            if is_string_datatype(field.value, field.datatype):
+            if field.datatype is LMS_DataType.STRING:
                 # Tags are padded by a 0xCD byte if the size is not aligned to the encoding
                 # This can occur before a string parameter, or at the end of the tag.
                 # If a string parameter exists, then the padding will always be at the first string instance

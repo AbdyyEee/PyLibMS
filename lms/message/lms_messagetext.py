@@ -7,7 +7,6 @@ from lms.message.tag.lms_tag import (
     LMS_ControlTag,
     LMS_DecodedTag,
     LMS_EncodedTag,
-    is_tag,
     TAG_PADDING_VALUE,
 )
 from lms.message.tag.lms_tagexceptions import LMS_TagForbiddenParametersError
@@ -39,7 +38,7 @@ class LMS_MessageText:
         """The raw text of the message."""
         result = []
         for part in self._segments:
-            if is_tag(part):
+            if isinstance(part, (LMS_EncodedTag, LMS_DecodedTag)):
                 result.append(part.to_text())
             else:
                 result.append(part)
@@ -52,7 +51,7 @@ class LMS_MessageText:
     @property
     def tags(self) -> tuple[LMS_ControlTag, ...]:
         """The list of control tags in the message."""
-        return tuple([part for part in self._segments if is_tag(part)])
+        return tuple([part for part in self._segments if isinstance(part, (LMS_EncodedTag, LMS_DecodedTag))])
 
     @property
     def tag_positions(self) -> Mapping[LMS_ControlTag, tuple[int, int]]:
@@ -61,7 +60,7 @@ class LMS_MessageText:
         pos = 0
         for part in self._segments:
             text_len = len(part)
-            if is_tag(part):
+            if isinstance(part, (LMS_EncodedTag, LMS_DecodedTag)):
                 positions[part] = (pos, pos + text_len)
             pos += text_len
         return MappingProxyType(positions)

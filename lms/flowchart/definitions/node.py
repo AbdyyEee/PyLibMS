@@ -496,13 +496,6 @@ class LMS_EntryNode(LMS_BaseNode):
 
     def __init__(self, node_id: int, name: str = ""):
         super().__init__(node_id, LMS_NodeType.ENTRY, LMS_NodeParameterType.NONE, None)
-        self._name = name
-
-    @property
-    def name(self) -> str:
-        """The name of the flowchart."""
-        return self._name
-
 
 class LMS_JumpNode(LMS_BaseNode):
     """

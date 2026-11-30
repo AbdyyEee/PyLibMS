@@ -197,6 +197,9 @@ class LMS_MessageNode(LMS_BaseNode):
     @property
     def msbt(self) -> MSBT | None:
         """MSBT instance the node references."""
+        if self._msbt_override is not None:
+            return self._msbt_override
+
         if self._source_resolver is None:
             return None
 
@@ -487,7 +490,12 @@ class LMS_EntryNode(LMS_BaseNode):
 
     def __init__(self, node_id: int, name: str = ""):
         super().__init__(node_id, LMS_NodeType.ENTRY, LMS_NodeParameterType.NONE, None)
-        self.name = name
+        self._name = name
+
+    @property
+    def name(self) -> str:
+        """The name of the flowchart."""
+        return self._name
 
 
 class LMS_JumpNode(LMS_BaseNode):

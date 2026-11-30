@@ -16,6 +16,8 @@ from lms.titleconfig.config import TagConfig
 class LMS_MessageText:
     """Class that represents a message text entry."""
 
+    __slots__ = ("_tag_config", "_segments")
+
     TAG_FORMAT = re.compile(r"(\[[^]]+])")
 
     def __init__(

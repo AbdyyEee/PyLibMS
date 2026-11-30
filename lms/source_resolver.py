@@ -1,6 +1,7 @@
 import os
 from pathlib import Path
-from typing import TYPE_CHECKING
+from types import MappingProxyType
+from typing import TYPE_CHECKING, Mapping
 from unittest import case
 
 from lms.source_extension import FileExtension
@@ -43,8 +44,11 @@ class SourceResolver:
 
             self._file_map.setdefault(path.name, []).append(path)
 
-
         self._language = language
+
+    @property
+    def file_map(self) -> Mapping[str, Path]:
+        return MappingProxyType(self._file_map)
 
     def validate(self) -> None:
         if not self._message_root:

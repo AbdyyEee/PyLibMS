@@ -334,7 +334,7 @@ class MSBF:
 
         :param to_delete: The node to delete.
         """
-        if to_delete not in self._nodes:
+        if to_delete.id not in self._nodes:
             raise KeyError(
                 f"Node id '{to_delete.id}' does not exist in this flowchart!"
             )

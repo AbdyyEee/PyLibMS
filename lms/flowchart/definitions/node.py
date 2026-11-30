@@ -280,12 +280,10 @@ class LMS_BranchNode(LMS_BaseNode):
         return self._definition
 
     @property
-    def name(self) -> str:
+    def name(self) -> str | None:
         """Returns the name of the node. Must have provided a node configuration when reading the file."""
         if self._definition is None:
-            raise LMS_Error(
-                "Unable to access the name of the node without a definition set!"
-            )
+            return None
 
         return self._definition.name
 

@@ -5,6 +5,9 @@ build-backend = "setuptools.build_meta"
 [tool.setuptools.packages.find]
 include = ["lms*"]
 
+[tool.setuptools.package-data]
+lms = ["py.typed", "presets/*.yaml"]
+
 [project]
 name = "PyLibMS"
 version = "6.0.2"

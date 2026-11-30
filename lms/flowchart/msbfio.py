@@ -141,7 +141,8 @@ def read_msbf(
                     continue
                 jump.set_next_node(jump.msbf[next_node_id])
         except Exception:
-            source_resolver.resolved_cache.clear()
+            if filename_key is not None:
+                del source_resolver.resolved_cache[filename_key]
             raise
 
     return msbf

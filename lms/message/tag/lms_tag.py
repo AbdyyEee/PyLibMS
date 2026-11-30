@@ -18,6 +18,8 @@ class LMS_EncodedTag:
     A class that represents an encoded tag.
     """
 
+    __slots__ = ("group_id", "tag_index", "is_closing", "_parameters", "_is_fallback")
+
     TAG_FORMAT = re.compile(r"\[\s*(/)?\s*(\d+)\s*:\s*(\d+)[^]]*]")
     PARAMETER_FORMAT = re.compile(r"^\s*([0-9A-Fa-f]{2})(\s*-\s*[0-9A-Fa-f]{2})*\s*$")
 
@@ -136,6 +138,8 @@ class LMS_DecodedTag:
     """
     A class that represents a decoded tag.
     """
+
+    __slots__ = ("_definition", "_parameters", "_is_closing")
 
     TAG_FORMAT = re.compile(
         r"\[\s*(/)?\s*([A-Za-z]\w*)\s*:\s*([A-Za-z]\w*)(?:\s+[^]]*)?\s*]"

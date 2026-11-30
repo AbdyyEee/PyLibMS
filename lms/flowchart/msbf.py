@@ -160,7 +160,7 @@ class MSBF:
         condition_id: int,
     ) -> LMS_BranchNode:
         """
-        Adds a branch node to the MSBF file.
+        Adds a branch node to the MSBF instance.
 
         :param parameter_type: parameter type of the node.
         :param parameter_value: parameter value.
@@ -177,7 +177,7 @@ class MSBF:
         self, name: str, **parameters: FieldValue
     ) -> LMS_BranchNode:
         """
-        Adds a branch node to the msbf file given its name,
+        Adds a branch node to the MSBF instance given its name,
 
         :param name: name of the node in the configuration.
         :param parameters: keyword arguments of parameters.
@@ -186,9 +186,6 @@ class MSBF:
             raise ValueError(f"There is no node configuration!")
 
         definition = self._node_config.get_definition_by_name(name)
-
-        for parameter in parameters.values():
-            verify_parameter_structure(parameter, definition.parameter_type)
 
         return self._register_node(
             LMS_BranchNode(
@@ -207,7 +204,7 @@ class MSBF:
         event_id: int,
     ) -> LMS_BranchNode:
         """
-        Adds an event node to the msbf file.
+        Adds an event node to the MSBF instance.
 
         :param parameter_type: parameter type of the node.
         :param parameter_value: parameter value.
@@ -224,7 +221,7 @@ class MSBF:
         self, name: str, **parameters: FieldValue
     ) -> LMS_EventNode:
         """
-        Adds an event node to the msbf file.
+        Adds an event node to the MSBF instance.
 
         :param name: name of the node in the configuration.
         :param parameters: keyword arguments of parameters.
@@ -234,9 +231,6 @@ class MSBF:
             raise ValueError(f"There is no node configuration!")
 
         definition = self._node_config.get_definition_by_name(name)
-
-        for parameter in parameters.values():
-            verify_parameter_structure(parameter, definition.parameter_type)
 
         return self._register_node(
             LMS_EventNode(

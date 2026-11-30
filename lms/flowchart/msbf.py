@@ -1,6 +1,7 @@
+import os
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Mapping, Iterator
+from typing import Mapping, Iterator, Self
 
 from lms.common.field.lms_field import FieldValue, LMS_FieldMap
 from lms.common.lms_constants import LMS_MINIMUM_VERSION, DEFAULT_SECTION_COUNT
@@ -21,7 +22,9 @@ from lms.flowchart.definitions.node_type import LMS_NodeParameterType
 from lms.message.msbt import MSBT
 from lms.source_extension import FileExtension
 from lms.source_resolver import SourceResolver
+from lms.titleconfig.config import TitleConfig
 from lms.titleconfig.definitions.nodes import NodeConfig
+from lms.titleconfig.definitions.project import Project
 
 
 class MSBFSection(StrEnum):
@@ -41,7 +44,7 @@ class MSBF:
     def __init__(
         self,
         info: LMS_FileInfo,
-        source_resolver: SourceResolver,
+        source_resolver: SourceResolver | None,
         node_config: NodeConfig | None,
         msbt_override: MSBT | None = None,
     ):
@@ -73,13 +76,18 @@ class MSBF:
     @classmethod
     def new(
         cls,
+        *,
         endian: FileEndian = FileEndian.LITTLE,
         encoding: FileEncoding = FileEncoding.UTF16,
         version: int = LMS_MINIMUM_VERSION,
         section_count: int = 2,
+        config: TitleConfig | None = None,
         node_config: NodeConfig | None = None,
+        project: Project | None = None,
+        message_root: str | os.PathLike[str] | None = None,
+        language: str | None = None,
         msbt_override: MSBT | None = None,
-    ):
+    ) -> Self:
         """
         Create a new MSBF instance.
 
@@ -87,11 +95,22 @@ class MSBF:
         :param encoding: the file encoding.
         :param version: the file version.
         :param section_count: the number of sections.
-        :param node_config: a node config override.
+        :param config: a TitleConfig override
+        :param node_config: a NodeConfig override.
+        :param project: a Project override.
+        :param message_root: path to a message folder. Utilized for source resolving.
+        :param language: an UMSBT language.
         :param msbt_override: the MSBT override.
-
         """
-        return cls(LMS_FileInfo(endian, encoding, version, section_count), node_config, msbt_override)
+        if config is not None:
+            node_config = node_config or config.global_node_config
+            project = project or config.global_project
+
+        source_resolver = None
+        if message_root is not None:
+            source_resolver = SourceResolver(config, project, message_root, node_config, language)
+
+        return cls(LMS_FileInfo(endian, encoding, version, section_count), source_resolver, node_config, msbt_override)
 
     @property
     def info(self) -> LMS_FileInfo:

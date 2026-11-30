@@ -371,14 +371,11 @@ class MSBF:
         entry_node = self._flowcharts[name]
 
         for node in self:
-            if isinstance(node, LMS_BranchNode):
-                for case, branch in node.branches.items():
-                    if isinstance(node, LMS_JumpNode) and node.next_entry == entry_node:
-                        node.set_branch_case(case, None)
-                continue
-
-            if isinstance(node, LMS_JumpNode) and node.next_entry == entry_node:
+            if isinstance(node, LMS_JumpNode) and node.next_node == entry_node:
                 node.set_next_node(None)
+
+        del self._nodes[entry_node.id]
+        del self._flowcharts[name]
 
     def _register_node(self, node: LMS_BaseNode) -> LMS_BaseNode:
         if not isinstance(node, LMS_BaseNode):

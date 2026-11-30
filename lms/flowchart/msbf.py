@@ -108,11 +108,6 @@ class MSBF:
         """The flowcharts of the MSBF instance."""
         return MappingProxyType(self._flowcharts)
 
-    @property
-    def entry_nodes(self) -> tuple[LMS_EntryNode, ...]:
-        """The entry nodes of the MSBF instance."""
-        return tuple(self._flowcharts.values())
-
     def get_flowchart_references(self, node: LMS_BaseNode) -> tuple[LMS_EntryNode, ...]:
         """
         Determines which flowcharts contain this node.
@@ -335,18 +330,14 @@ class MSBF:
             raise ValueError("Entry nodes cannot be deleted!")
 
         # Check each node and all nested branches for the node, and destroy it
-        # If in a branch, the node is set to NONE/END
-        # Otherwise the next node of to_delete is the new next node of the child
         new_next = to_delete.next_node
         for node in self:
             if isinstance(node, LMS_BranchNode):
                 for case, branch in node.branches.items():
                     if branch is None:
                         continue
-
                     if branch is to_delete:
                         node.set_branch_case(case, branch.next_node)
-
                 continue
 
             if node.next_node == to_delete:

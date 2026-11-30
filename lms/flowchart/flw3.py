@@ -155,7 +155,6 @@ def read_flw3(
                 source_jumps[node] = node.next_node_id
             elif next_node_id is not None:
                 node.set_next_node(node_map[next_node_id])
-
             continue
 
         if next_node_id is None:

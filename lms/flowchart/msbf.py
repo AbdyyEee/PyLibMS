@@ -127,6 +127,11 @@ class MSBF:
         """The flowcharts of the MSBF instance."""
         return MappingProxyType(self._flowcharts)
 
+    @property
+    def source_resolver(self) -> SourceResolver:
+        """The source resolver object tied to this MSBF instance."""
+        return self._source_resolver
+
     def get_flowchart_references(self, node: LMS_BaseNode) -> tuple[LMS_EntryNode, ...]:
         """
         Determines which flowcharts contain this node.
@@ -221,7 +226,7 @@ class MSBF:
         parameter_type: LMS_NodeParameterType,
         parameter_value: LMS_NodeParameter,
         event_id: int,
-    ) -> LMS_BranchNode:
+    ) -> LMS_EventNode:
         """
         Adds an event node to the MSBF instance.
 

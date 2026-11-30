@@ -26,14 +26,16 @@ NODE_SIZE = 16
 
 VARIABLE_WIDTH_DATATYPES = (LMS_DataType.BOOL, LMS_DataType.ENUM)
 
+
 @dataclass
 class FLW3Data:
     nodes: dict[int, LMS_BaseNode]
     entries: list[LMS_EntryNode]
     source_jumps: dict[LMS_JumpNode, int]
 
+
 def read_flw3(
-    reader: FileReader, config: NodeConfig | None,
+        reader: FileReader, config: NodeConfig | None,
         source_resolver: SourceResolver, msbt_override: MSBT | None
 ) -> FLW3Data:
     section_start = reader.tell()
@@ -142,7 +144,7 @@ def read_flw3(
             case_count, starting_index = branch_metadata[node]
 
             # Slice the portion of IDs linked to this branch node and add the node objects themselves
-            for branch_id in branch_ids[starting_index : starting_index + case_count]:
+            for branch_id in branch_ids[starting_index: starting_index + case_count]:
                 if branch_id is None:
                     node.add_branch(None)
                 else:
@@ -170,9 +172,9 @@ def read_next_node_id(reader: FileReader) -> int | None:
 
 
 def get_config_definition(
-    config: NodeConfig | None,
-    node_type: Literal[LMS_NodeType.BRANCH, LMS_NodeType.EVENT],
-    identifier: int,
+        config: NodeConfig | None,
+        node_type: Literal[LMS_NodeType.BRANCH, LMS_NodeType.EVENT],
+        identifier: int,
 ) -> NodeDefinition:
     return (
         None if config is None else config.get_definition_by_id(identifier, node_type)
@@ -180,10 +182,10 @@ def get_config_definition(
 
 
 def evaluate_node_parameter(
-    reader: FileReader,
-    section_start: int,
-    parameter_type: LMS_NodeParameterType,
-    definition: NodeDefinition | None,
+        reader: FileReader,
+        section_start: int,
+        parameter_type: LMS_NodeParameterType,
+        definition: NodeDefinition | None,
 ) -> LMS_NodeParameter:
     # How functions may utilize node parameters vary, such that they may cast values as they wish.
     # By default, PyLibMS interprets the parameter types using signed integers for simplicity.
@@ -241,7 +243,7 @@ def evaluate_node_parameter(
 
 
 def write_flw3(
-    writer: FileWriter,
+        writer: FileWriter,
         nodes: list[LMS_BaseNode],
         stream_ids: dict[LMS_BaseNode, int],
         resolved_jump_ids: dict[LMS_BaseNode, int],
@@ -356,7 +358,7 @@ def write_flw3(
         writer.write_uint16(node_id)
 
     string_offset = (
-        FLW3_HEADER_SIZE + (NODE_SIZE * node_count) + (2 * len(branch_table))
+            FLW3_HEADER_SIZE + (NODE_SIZE * node_count) + (2 * len(branch_table))
     )
 
     for offset, string in zip(string_offsets, string_table):
@@ -379,7 +381,7 @@ def write_flw3(
 
 
 def write_node_parameter(
-    writer: FileWriter, value: LMS_NodeParameter, parameter_type: LMS_NodeParameterType
+        writer: FileWriter, value: LMS_NodeParameter, parameter_type: LMS_NodeParameterType
 ) -> None:
     if isinstance(value, LMS_FieldMap):
 

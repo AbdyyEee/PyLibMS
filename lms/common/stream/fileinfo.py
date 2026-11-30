@@ -30,7 +30,7 @@ def read_file_info(reader: FileReader, expected_magic: str) -> LMS_FileInfo:
     else:
         raise ValueError(f"Invalid bom found in file '{bom}'!")
 
-    reader.endian = endian
+    reader.set_endian(endian)
     reader.skip(2)
 
     encoding = FileEncoding(reader.read_uint8())
@@ -65,7 +65,7 @@ def read_file_info(reader: FileReader, expected_magic: str) -> LMS_FileInfo:
 
 
 def write_file_info(writer: FileWriter, magic: str, file_info: LMS_FileInfo) -> None:
-    writer.endian = file_info.endian
+    writer.set_endian(file_info.endian)
     writer.encoding = file_info.encoding
 
     writer.write_string(magic)

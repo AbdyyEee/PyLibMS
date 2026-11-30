@@ -9,7 +9,7 @@ from lms.titleconfig.definitions.tags import TagConfig
 class MSBTEntry:
     """A class that represents an entry in a MSBT file."""
 
-    __slots__ = ("name", "_message", "_attribute", "_style_index", "_project")
+    __slots__ = ("name", "_message", "_attribute", "style_index", "_project")
 
     def __init__(
         self,

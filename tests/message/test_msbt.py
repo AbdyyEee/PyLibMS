@@ -111,10 +111,10 @@ class TestMSBT(unittest.TestCase):
         msbt = MSBT.new()
         msbt.create_entry("Entry00", message="First entry")
         msbt.create_entry("Entry01", message="Second entry")
-        msbt[0].message.message = "Edited Entry 1"
-        msbt[1].message.message = "Edited Entry 2"
-        self.assertTrue(msbt[0].message != "First entry")
-        self.assertTrue(msbt[1].message != "Second entry")
+        msbt[0].message.text = "Edited Entry 1"
+        msbt[1].message.text = "Edited Entry 2"
+        self.assertTrue(msbt[0].message.text != "First entry")
+        self.assertTrue(msbt[1].message.text != "Second entry")
         self.assertFileOneToOne(msbt)
 
     # Non-config related tests

@@ -33,6 +33,8 @@ class LMS_BaseNode:
     Class that represents common structure and methods for any LMS_Node.
     """
 
+    __slots__ = ("id", "_node_type", "_parameter_type", "_parameter_value", "_next_node")
+
     def __init__(
         self,
         node_id: int,
@@ -166,6 +168,8 @@ class LMS_MessageNode(LMS_BaseNode):
     Class that represents a message node. Node utilized in junction with MSBT entries.
     """
 
+    __slots__ = ("msbt_index", "label_index", "_source_resolver", "_msbt_override")
+
     def __init__(
         self,
         node_id: int,
@@ -244,6 +248,8 @@ class LMS_BranchNode(LMS_BaseNode):
     """
     Class that represents a branch node.
     """
+
+    __slots__ = ("_condition_id", "_branches", "_definition")
 
     def __init__(
         self,
@@ -444,6 +450,8 @@ class LMS_EventNode(LMS_BaseNode):
     Class that represents an event node. Node utilized for in-game actions.
     """
 
+    __slots__ = ("_event_id", "_definition")
+
     def __init__(
         self,
         node_id: int,
@@ -500,6 +508,8 @@ class LMS_JumpNode(LMS_BaseNode):
     """
     Class that represents a jump node. Node that jumps to another flowchart.
     """
+
+    __slots__ = ("msbf_index", "_source_resolver", "_original_target_id")
 
     def __init__(
         self,

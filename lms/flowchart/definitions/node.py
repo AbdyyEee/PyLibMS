@@ -494,7 +494,9 @@ class LMS_EntryNode(LMS_BaseNode):
     Class that represents an entry node. Node that is at the start of a flowchart.
     """
 
-    def __init__(self, node_id: int, name: str = ""):
+    __slots__ = ()
+
+    def __init__(self, node_id: int):
         super().__init__(node_id, LMS_NodeType.ENTRY, LMS_NodeParameterType.NONE, None)
 
 class LMS_JumpNode(LMS_BaseNode):

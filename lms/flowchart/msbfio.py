@@ -34,6 +34,7 @@ def read_msbf_path(file_path: str | os.PathLike[str], *,
     Reads a MSBF file from a path.
 
     :param file_path: path to the MSBF file.
+    :param config: a TitleConfig. Automatically utilizes the global node config and project and UMSBT language map.
     :param node_config: the node configuration to use.
     :param project: project object utilized for auto-source resolving.
     :param message_root: root of the message folder/archive. Archives must be extracted first.
@@ -98,8 +99,6 @@ def read_msbf(
             node_config,
             language)
 
-    msbf = MSBF(file_info, source_resolver, node_config, msbt_override=msbt_override)
-
     for magic, size in read_section_data(reader, file_info.section_count):
         match magic:
             case MSBFSection.FLW3:
@@ -112,10 +111,8 @@ def read_msbf(
                                                   in the PyLibMS repository https://github.com/AbdyyEee/PylibMS"""
                 )
 
-    entry_nodes = flw3_data.entries
-    for i, label in enumerate(labels.values()):
-        entry_nodes[i].name = label
-        msbf.add_flowchart(label, entry_nodes[i])
+    flowcharts = {name:entry for name, entry in zip(labels.values(), flw3_data.entries)}
+    msbf = MSBF(file_info, source_resolver, node_config, msbt_override, flw3_data.nodes, flowcharts)
 
     msbf.slot_count = slot_count
 
@@ -176,7 +173,7 @@ def write_msbf(file: MSBF) -> bytes:
     # Real IDs that must be sequential will be written to the stream
     # Saved here so ids aren't mutated in the current state
     stream_ids = {node: stream_id for stream_id, node in enumerate(file)}
-    index_map = {entry.name: stream_ids[entry] for entry in file.entry_nodes}
+    index_map = {name: stream_ids[entry] for name, entry in file.flowcharts.items()}
 
     # Gather any jumps that have valid resolved references
     resolved_jump_ids: dict[LMS_BaseNode, int] = {}

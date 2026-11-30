@@ -47,6 +47,8 @@ class MSBF:
         source_resolver: SourceResolver | None,
         node_config: NodeConfig | None,
         msbt_override: MSBT | None = None,
+        nodes: Mapping[int, LMS_BaseNode] | None = None,
+        flowcharts: Mapping[str, LMS_EntryNode] | None = None,
     ):
         self._info = info if info is not None else LMS_FileInfo()
         self._source_resolver = source_resolver
@@ -57,8 +59,8 @@ class MSBF:
         # it is wiser to store an editable attribute just in case a game decides to vary the amount.
         self.slot_count = MSBF.DEFAULT_SLOT_COUNT
 
-        self._flowcharts: dict[str, LMS_EntryNode] = {}
-        self._nodes: dict[int, LMS_BaseNode] = {}
+        self._flowcharts = flowcharts or {}
+        self._nodes = nodes or {}
         self._global_node_id = 0
 
     def __contains__(self, node: LMS_BaseNode) -> bool:
@@ -279,7 +281,7 @@ class MSBF:
             raise KeyError(f"Flowchart with name '{name}' already exists!")
 
         if entry_node is None:
-            entry_node = LMS_EntryNode(self._generate_next_id(), name)
+            entry_node = LMS_EntryNode(self._generate_next_id())
 
         for node in entry_node.get_descendents():
             if node.id in self._nodes:
@@ -316,20 +318,17 @@ class MSBF:
         :param flowchart: the name of the next flowchart to jump to.
         :param msbf_filename: name of the MSBF file in the source (with the ``.msbf`` extension).
         """
+        if self._source_resolver is None:
+            raise ValueError(f"A Source resolver or a message root must be provided when reading!")
+
         msbf_index = self._source_resolver.retrieve_source_index(msbf_filename)
-        msbf = self._source_resolver.resolve_source(msbf_index, FileExtension.MSBF)
-        next_flowchart: LMS_EntryNode = None
+        msbf: MSBF = self._source_resolver.resolve_source(msbf_index, FileExtension.MSBF)
 
-        for node in msbf.entry_nodes:
-            if node.name == flowchart:
-                next_flowchart = node
-                break
-
-        if next_flowchart is None:
+        if flowchart not in msbf.flowcharts:
             raise KeyError(f"Flowchart '{flowchart}' does not exist in '{msbf_filename}'!")
 
         node = LMS_JumpNode(self._generate_next_id(), msbf_index, self._source_resolver)
-        node.set_next_node(next_flowchart)
+        node.set_next_node(msbf.flowcharts[flowchart])
 
         return self._register_node(node)
 

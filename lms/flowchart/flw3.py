@@ -28,6 +28,7 @@ VARIABLE_WIDTH_DATATYPES = (LMS_DataType.BOOL, LMS_DataType.ENUM)
 
 @dataclass
 class FLW3Data:
+    nodes: dict[int, LMS_BaseNode]
     entries: list[LMS_EntryNode]
     source_jumps: dict[LMS_JumpNode, int]
 
@@ -42,7 +43,7 @@ def read_flw3(
     # Huge padding section skip
     reader.skip(12)
 
-    nodes: list[LMS_BaseNode] = []
+    node_map: dict[int, LMS_BaseNode] = {}
     entry_nodes: list[LMS_EntryNode] = []
 
     next_id_map: dict[LMS_BaseNode, int | None] = {}
@@ -129,13 +130,12 @@ def read_flw3(
                 reader.skip(4)
 
         next_id_map[node] = next_node_index
-        nodes.append(node)
+        node_map[i] = node
 
-    node_map: dict[int, LMS_BaseNode | None] = {node.id: node for node in nodes}
     branch_ids = [read_next_node_id(reader) for _ in range(branch_table_id_count)]
 
     source_jumps: dict[LMS_JumpNode, int] = {}
-    for node in nodes:
+    for node in node_map.values():
         next_node_id = next_id_map[node]
 
         if isinstance(node, LMS_BranchNode):
@@ -162,7 +162,7 @@ def read_flw3(
 
         node.set_next_node(node_map[next_node_id])
 
-    return FLW3Data(entry_nodes, source_jumps)
+    return FLW3Data(node_map, entry_nodes, source_jumps)
 
 
 def read_next_node_id(reader: FileReader) -> int | None:

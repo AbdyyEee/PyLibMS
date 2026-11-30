@@ -17,6 +17,8 @@ class LMS_FieldMap:
     Fields are validated by their datatype upon modification.
     """
 
+    __slots__ = ("_fields",)
+
     def __init__(self, fields: Mapping[str, LMS_Field]) -> None:
         self._fields = MappingProxyType(fields)
 
@@ -113,6 +115,8 @@ class LMS_Field:
     """
     A class that represents a mapped value linked to a config definition.
     """
+
+    __slots__ = ("_definition", "_value")
 
     def __init__(
         self,

@@ -1,8 +1,5 @@
-import hashlib
 import os.path
-import pathlib
-from dataclasses import dataclass
-from enum import StrEnum
+from importlib.resources import files
 from types import MappingProxyType
 from typing import Literal, get_args, Mapping, Sequence, Self
 
@@ -22,7 +19,6 @@ from lms.titleconfig.definitions.project import Project
 from lms.titleconfig.definitions.style import Style
 from lms.titleconfig.definitions.tags import TagConfig, TagDefinition
 
-
 DEFAULT_COLOR = 0xFFFF
 
 COLOR_KEY = "colors"
@@ -31,7 +27,6 @@ TAG_KEY = "tags"
 STYLE_KEY = "styles"
 SOURCE_KEY = "source_files"
 NODE_KEY = "nodes"
-
 
 
 class TitleConfig:
@@ -51,11 +46,11 @@ class TitleConfig:
     ]
 
     def __init__(
-        self,
-        game: str | None,
-        nodes: Mapping[str, NodeConfig] | None = None,
-        projects: Mapping[str, Project] | None = None,
-        umsbt_languages: Mapping[str, Mapping[str, int]] | None = None,
+            self,
+            game: str | None,
+            nodes: Mapping[str, NodeConfig] | None = None,
+            projects: Mapping[str, Project] | None = None,
+            umsbt_languages: Mapping[str, Mapping[str, int]] | None = None,
     ):
         self._game = game
         self._nodes = nodes or {}
@@ -111,8 +106,8 @@ class TitleConfig:
 
         :param preset: the game preset to load.
         """
-        with open(os.path.join("lms", "presets", f"{preset}.yaml"), "r") as f:
-            return TitleConfig.load_config(f.read())
+        preset_file = files("lms").joinpath("presets", f"{preset}.yaml")
+        return TitleConfig.load_config(preset_file.read_text())
 
     @classmethod
     def load_file(cls, file_path: str) -> Self:
@@ -213,9 +208,9 @@ class TitleConfig:
 
     @staticmethod
     def generate_file(
-        file_path: str | os.PathLike[str],
-        game: str,
-        project: MSBP | None = None,
+            file_path: str | os.PathLike[str],
+            game: str,
+            project: MSBP | None = None,
     ) -> None:
         """
         Generates a title config file for a specific game.
@@ -234,9 +229,9 @@ class TitleConfig:
 
     @staticmethod
     def generate_merged_file(
-        directory: str | os.PathLike[str],
-        config_path: str | os.PathLike[str],
-        game: str,
+            directory: str | os.PathLike[str],
+            config_path: str | os.PathLike[str],
+            game: str,
     ) -> None:
         """
         Generates a config with all projects from each MSBP are merged into a file.
@@ -352,7 +347,7 @@ def attribute_to_dict(attribute: LMS_AttrDefinition) -> dict:
 
 
 def tag_to_dict(
-    group_id: int, tag_index: int, tag_definition: LMS_TagDefinition
+        group_id: int, tag_index: int, tag_definition: LMS_TagDefinition
 ) -> dict:
     data = {
         "name": tag_definition.name,

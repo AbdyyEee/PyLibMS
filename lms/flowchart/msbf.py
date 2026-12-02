@@ -61,7 +61,7 @@ class MSBF:
 
         self._flowcharts = flowcharts or {}
         self._nodes = nodes or {}
-        self._global_node_id = 0
+        self._global_node_id = max(self._nodes, default=-1) + 1
 
     def __contains__(self, node: LMS_BaseNode) -> bool:
         return node.id in self._nodes
@@ -128,6 +128,11 @@ class MSBF:
     def flowcharts(self) -> Mapping[str, LMS_EntryNode]:
         """The flowcharts of the MSBF instance."""
         return MappingProxyType(self._flowcharts)
+
+    @property
+    def flowchart_names(self) -> Mapping[LMS_EntryNode, str]:
+        """Flowchart names for this instance, reverse map of the flowchart's property."""
+        return MappingProxyType({entry:name for name, entry in self._flowcharts.items()})
 
     @property
     def source_resolver(self) -> SourceResolver:

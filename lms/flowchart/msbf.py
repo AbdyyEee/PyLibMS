@@ -139,6 +139,21 @@ class MSBF:
         """The source resolver object tied to this MSBF instance."""
         return self._source_resolver
 
+    def rename_flowchart(self, flowchart: str, new: str) -> None:
+        """
+        Rename a flowchart.
+
+        :param flowchart: the flowchart to rename.
+        :param new: the new flowchart name.
+        """
+        if flowchart not in self._flowcharts:
+            raise KeyError(f"Flowchart '{flowchart}' was not found!")
+
+        if new in self._flowcharts:
+            raise KeyError(f"Flowchart '{new}' already exists!")
+
+        self._flowcharts[new] = self._flowcharts.pop(flowchart)
+
     def get_flowchart_references(self, node: LMS_BaseNode) -> tuple[LMS_EntryNode, ...]:
         """
         Determines which flowcharts contain this node.

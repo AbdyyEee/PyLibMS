@@ -145,11 +145,7 @@ class MSBF:
 
         :param node: The node to find references for.
         """
-        references = []
-        for entry_node in self:
-            if node in entry_node:
-                references.append(entry_node)
-        return references
+        return tuple(entry for entry in self._flowcharts.values() if node in entry)
 
     def add_message_node(self, msbt_index: int, label_index: int) -> LMS_MessageNode:
         """

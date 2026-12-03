@@ -50,12 +50,18 @@ class SourceResolver:
     def file_map(self) -> Mapping[str, Path]:
         return MappingProxyType(self._file_map)
 
-    def mapSources(self, extension: FileExtension) -> tuple[str, ...]:
+    def map_sources(self, extension: FileExtension) -> tuple[str, ...]:
         files = []
         for file in self._project.sources:
+
             if not file.endswith(extension.source_format):
                 continue
-            files.append(os.path.basename(file).replace(extension.source_format, extension))
+
+            file = os.path.basename(file).replace(extension.source_format, extension)
+            if file not in self._file_map:
+                continue
+            files.append(file)
+
         return tuple(files)
 
     def validate(self) -> None:

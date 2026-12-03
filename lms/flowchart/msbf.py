@@ -70,7 +70,7 @@ class MSBF:
         return self._nodes[node_id]
 
     def __len__(self) -> int:
-        return len(self._flowcharts)
+        return len(self._nodes)
 
     def __iter__(self) -> Iterator[LMS_BaseNode]:
         return iter(self._nodes.values())

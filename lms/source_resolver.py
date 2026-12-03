@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Mapping
+from typing import TYPE_CHECKING, Mapping, Sequence
 from unittest import case
 
 from lms.source_extension import FileExtension
@@ -49,6 +49,14 @@ class SourceResolver:
     @property
     def file_map(self) -> Mapping[str, Path]:
         return MappingProxyType(self._file_map)
+
+    def mapSources(self, extension: FileExtension) -> tuple[str, ...]:
+        files = []
+        for file in self._project.sources:
+            if not file.endswith(extension.source_format):
+                continue
+            files.append(os.path.basename(file).replace(extension.source_format, extension))
+        return tuple(files)
 
     def validate(self) -> None:
         if not self._message_root:
@@ -119,7 +127,7 @@ class SourceResolver:
                 umsbt = read_umsbt_path(real_path, project=self._project)
 
                 if self._language is None:
-                    raise ValueError("No language was provided to map a UMSBT to a MSBT!")
+                    raise KeyError("No language was provided to map a UMSBT to a MSBT!")
 
                 language_index = None
                 for languages in self._config.umsbt_languages.values():
@@ -128,7 +136,7 @@ class SourceResolver:
                         break
 
                 if language_index is None:
-                    raise ValueError(f"The language '{self._language}' could not be mapped to a UMSBT!")
+                    raise KeyError(f"The language '{self._language}' could not be mapped to a UMSBT!")
 
                 file = umsbt.files[language_index]
             case FileExtension.MSBF:

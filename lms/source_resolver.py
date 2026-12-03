@@ -105,7 +105,7 @@ class SourceResolver:
         try:
             source_path = self._project.sources[source_index]
         except KeyError as e:
-            raise KeyError(f"The source '{source_path}' could not be mapped to a file in the message root!") from e
+            raise IndexError(f"The source '{source_path}' could not be mapped to a file in the message root!") from e
 
         filename = os.path.basename(source_path).replace(extension.source_format, extension)
 
@@ -115,7 +115,7 @@ class SourceResolver:
         try:
             source_path = self._project.sources[source_index]
         except KeyError as e:
-            raise KeyError(f"The source '{source_path}' could not be mapped to a file in the message root!") from e
+            raise KeyError(f"Could not find '{filename}' in the message root!") from e
 
         filename = os.path.basename(source_path).replace(extension.source_format, extension)
 
@@ -123,7 +123,7 @@ class SourceResolver:
             return self.resolved_cache[filename]
 
         if (matches := self._file_map.get(filename)) is None:
-            raise KeyError(f"The source '{source_path}' could not be mapped to a file in the message root!")
+            raise KeyError(f"Could not find '{filename}' in the message root!")
 
         real_path = matches[0]
         match extension:

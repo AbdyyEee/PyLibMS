@@ -30,7 +30,7 @@ class LMS_BaseNode:
     Class that represents common structure and methods for any LMS_Node.
     """
 
-    __slots__ = ("id", "_node_type", "_parameter_type", "_parameter_value", "_next_node")
+    __slots__ = ("_id", "_node_type", "_parameter_type", "_parameter_value", "_next_node")
 
     def __init__(
         self,
@@ -39,7 +39,7 @@ class LMS_BaseNode:
         parameter_type: LMS_NodeParameterType,
         parameter_value: LMS_NodeParameter | None,
     ):
-        self.id = node_id
+        self._id = node_id
         self._node_type = node_type
 
         self._parameter_type = parameter_type
@@ -59,6 +59,11 @@ class LMS_BaseNode:
                 return True
 
         return False
+
+    @property
+    def id(self) -> int:
+        """Node ID tied to this instance."""
+        return self._id
 
     @property
     def type(self) -> LMS_NodeType:

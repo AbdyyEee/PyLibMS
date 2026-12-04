@@ -1,11 +1,9 @@
 from __future__ import annotations
 
-import os.path
 import string
 from types import MappingProxyType
 from typing import Generator, TypeAlias, Mapping, TYPE_CHECKING, Iterator
 
-from lms.message.umsbt import UMSBT
 from lms.source_extension import FileExtension
 
 if TYPE_CHECKING:
@@ -13,8 +11,7 @@ if TYPE_CHECKING:
 
 import lms.flowchart.definitions.lms_nodeexceptions as node_exceptions
 from lms.common.field.lms_datatype import LMS_DataType, verify_number_from_datatype
-from lms.common.field.lms_field import LMS_FieldMap
-from lms.common.lms_exceptions import LMS_Error
+from lms.common.field.lms_field import LMS_FieldMap, FieldValue
 from lms.flowchart.definitions.node_type import LMS_NodeType, LMS_NodeParameterType
 
 from lms.source_resolver import SourceResolver
@@ -87,38 +84,6 @@ class LMS_BaseNode:
     def parameter_value(self) -> LMS_NodeParameter | None:
         """The parameter value of the node."""
         return self._parameter_value
-
-    @parameter_value.setter
-    def parameter_value(self, value: LMS_NodeParameter):
-        if self._parameter_type == LMS_NodeParameterType.NONE:
-            raise TypeError(
-                "Unable to set parameter values when there is no parameter!"
-            )
-
-        if isinstance(self._parameter_value, LMS_FieldMap):
-            raise ValueError(
-                "Edit a parameter value through the value property of a field!"
-            )
-
-        if not isinstance(value, self._parameter_type.builtin_type):
-            raise TypeError(
-                f"Wrong value provided! Expected {self._parameter_type.builtin_type} got {type(value)}"
-            )
-
-        match self._parameter_type:
-            case LMS_NodeParameterType.STRING:
-                self._parameter_value = value
-            case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
-                verify_number_from_datatype(value, LMS_DataType.UINT32)
-                self._parameter_value = value
-            case _:
-                for i, parameter in enumerate(value):
-                    verify_number_from_datatype(
-                        parameter,
-                        self._parameter_type.sliced_datatype[i],
-                    )
-
-        self._parameter_value = value
 
     def set_next_node(self, node: LMS_BaseNode | None) -> LMS_BaseNode | None:
         """
@@ -280,6 +245,50 @@ class LMS_BranchNode(LMS_BaseNode):
             "Use function set_branch_case to alter the flow of a branch node!"
         )
 
+    def set_parameter(self, value: LMS_NodeParameter, parameter_type: LMS_NodeParameterType | None = None) -> None:
+        """
+        Alters the value of the parameter. There must not be a definition attached.
+
+        :param value: the new value.
+        :param parameter_type: optional parameter to change the type of the parameter.
+        """
+        if self._definition is not None:
+            raise ValueError("Cannot mutate parameter when there is a definition!")
+
+        if parameter_type is None:
+            parameter_type = self._parameter_type
+
+        verify_parameter_structure(value, parameter_type)
+
+        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.PARAM_32_1):
+            verify_number_from_datatype(value, LMS_DataType.UINT32)
+        elif parameter_type is not LMS_NodeParameterType.STRING:
+            for i, parameter in enumerate(value):
+                verify_number_from_datatype(parameter, parameter_type.sliced_datatype[i])
+
+        self._parameter_type = parameter_type
+        self._parameter_value = value
+
+    def set_definition(self, definition: NodeDefinition, **parameters: FieldValue) -> None:
+        """
+        Alters the definition of the node.
+
+        :param definition: the new NodeDefinition.
+        :param parameters: optional keyword arguments of parameters matching the definition.
+        """
+        if definition.type is not LMS_NodeType.BRANCH:
+            raise TypeError("The definition must be of type branch!")
+
+        if parameters:
+            fields = LMS_FieldMap.from_dict(parameters, definition.parameter_definitions)
+        else:
+            fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
+
+        self._definition = definition
+        self._condition_id = definition.id
+        self._parameter_value = fields
+        self._parameter_type = definition.parameter_type
+
     @property
     def definition(self) -> NodeDefinition | None:
         """The definition of the node if provided."""
@@ -297,6 +306,13 @@ class LMS_BranchNode(LMS_BaseNode):
     def condition_id(self):
         """Identifier that determines the branch condition."""
         return self._condition_id
+
+    @condition_id.setter
+    def condition_id(self, condition_id: int) -> None:
+        if self._definition is not None:
+            raise ValueError("Cannot mutate condition_id when there is a definition set!")
+
+        self._condition_id = condition_id
 
     @property
     def case_count(self):
@@ -475,6 +491,50 @@ class LMS_EventNode(LMS_BaseNode):
         """The definition of the node if provided."""
         return self._definition
 
+    def set_parameter(self, value: LMS_NodeParameter, parameter_type: LMS_NodeParameterType | None = None) -> None:
+        """
+        Alters the value of the parameter. There must not be a definition attached.
+
+        :param value: the new value.
+        :param parameter_type: optional parameter to change the type of the parameter.
+        """
+        if self._definition is not None:
+            raise ValueError("Cannot mutate parameter when there is a definition!")
+
+        if parameter_type is None:
+            parameter_type = self._parameter_type
+
+        verify_parameter_structure(value, parameter_type)
+
+        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.PARAM_32_1):
+            verify_number_from_datatype(value, LMS_DataType.UINT32)
+        elif parameter_type is not LMS_NodeParameterType.STRING:
+            for i, parameter in enumerate(value):
+                verify_number_from_datatype(parameter, parameter_type.sliced_datatype[i])
+
+        self._parameter_type = parameter_type
+        self._parameter_value = value
+
+    def set_definition(self, definition: NodeDefinition, **parameters: FieldValue) -> None:
+        """
+        Alters the definition of the node.
+
+        :param definition: the new NodeDefinition.
+        :param parameters: optional keyword arguments of parameters matching the definition.
+        """
+        if definition.type is not LMS_NodeType.EVENT:
+            raise TypeError("The definition must be of type branch!")
+
+        if parameters:
+            fields = LMS_FieldMap.from_dict(parameters, definition.parameter_definitions)
+        else:
+            fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
+
+        self._definition = definition
+        self._condition_id = definition.id
+        self._parameter_value = fields
+        self._parameter_type = definition.parameter_type
+
     @property
     def name(self) -> str | None:
         """Returns the name of the node. Must have provided a node configuration when reading the file."""
@@ -488,6 +548,12 @@ class LMS_EventNode(LMS_BaseNode):
         """The identifier to determine which action to run."""
         return self._event_id
 
+    @event_id.setter
+    def event_id(self, event_id: int) -> None:
+        if self._definition is not None:
+            raise ValueError("Cannot mutate event_id when there is a definition set!")
+
+        self._event_id = event_id
 
 class LMS_EntryNode(LMS_BaseNode):
     """
@@ -566,6 +632,20 @@ def verify_parameter_structure(
         raise node_exceptions.LMS_NodeMissingParameterValueError(
             f"Parameter type {parameter_type} expects {parameter_type.value_count} parameter values, got {len(value)}!"
         )
+
+def get_default_parameter(parameter_type: LMS_NodeParameterType) -> str | int | tuple:
+    match parameter_type:
+        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
+            default = 0
+        case LMS_NodeParameterType.STRING:
+            default = ""
+        case LMS_NodeParameterType.PARAM_16_16:
+            default = (0, 0)
+        case LMS_NodeParameterType.PARAM_16_8_8 | LMS_NodeParameterType.PARAM_8_8_16:
+            default = (0, 0, 0)
+        case _:
+            default = (0, 0, 0, 0)
+    return default
 
 # https://stackoverflow.com/a/69711845
 def _merge_shared_cases(cases: list[int]) -> str:

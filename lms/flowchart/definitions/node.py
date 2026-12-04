@@ -536,7 +536,7 @@ class LMS_EventNode(LMS_BaseNode):
             fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
 
         self._definition = definition
-        self._condition_id = definition.id
+        self._event_id = definition.id
         self._parameter_value = fields
         self._parameter_type = definition.parameter_type
 

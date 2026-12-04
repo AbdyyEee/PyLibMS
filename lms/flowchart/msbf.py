@@ -135,7 +135,7 @@ class MSBF:
         return MappingProxyType({entry:name for name, entry in self._flowcharts.items()})
 
     @property
-    def source_resolver(self) -> SourceResolver:
+    def source_resolver(self) -> SourceResolver | None:
         """The source resolver object tied to this MSBF instance."""
         return self._source_resolver
 
@@ -285,33 +285,33 @@ class MSBF:
         )
 
     def add_flowchart(
-        self, name: str, entry_node: LMS_EntryNode = None
+        self, name: str, entry: LMS_EntryNode = None
     ) -> LMS_EntryNode:
         """
         Add a flowchart to the MSBF instance.
 
         :param name: The name of the new flowchart.
-        :param entry_node: The entry point of the new flowchart. If not provided, the method creates one.
+        :param entry: The entry point of the new flowchart. If not provided, the method creates one.
         """
         if name in self.flowcharts:
             raise KeyError(f"Flowchart with name '{name}' already exists!")
 
-        if entry_node is None:
-            entry_node = LMS_EntryNode(self._generate_next_id())
+        if entry is None:
+            entry = LMS_EntryNode(self._generate_next_id())
 
-        for node in entry_node.get_descendents():
+        for node in entry.get_descendents():
             if node.id in self._nodes:
                 continue
             self._nodes[node.id] = node
 
-        self._flowcharts[name] = entry_node
+        self._flowcharts[name] = entry
         self._nodes = dict(sorted(self._nodes.items()))
 
         # Node IDs may not be sequential after user additions/deletions, so we track the absolute max value of
         # all nodes and store it so that _generate_next_id can set any IDs added via the flowchart correctly.
         self._global_node_id = max(self._nodes, default=-1) + 1
 
-        return entry_node
+        return entry
 
     def add_jump_node(
         self, msbf_index: int | None = None, flowchart: str | None = None,
@@ -327,7 +327,7 @@ class MSBF:
             node.set_next_node(self._flowcharts[flowchart])
         return self._register_node(node)
 
-    def add_jump_node_file(self, flowchart: str, msbf_filename: str) -> LMS_JumpNode:
+    def add_jump_node_file(self, msbf_filename: str, flowchart: str | None = None) -> LMS_JumpNode:
         """
         Adds a jump node to the msbf based on the filename of the msbf in the project.
 
@@ -340,13 +340,57 @@ class MSBF:
         msbf_index = self._source_resolver.retrieve_source_index(msbf_filename)
         msbf: MSBF = self._source_resolver.resolve_source(msbf_index, FileExtension.MSBF)
 
-        if flowchart not in msbf.flowcharts:
-            raise KeyError(f"Flowchart '{flowchart}' does not exist in '{msbf_filename}'!")
-
         node = LMS_JumpNode(self._generate_next_id(), msbf_index, self._source_resolver)
-        node.set_next_node(msbf.flowcharts[flowchart])
+
+        if flowchart is not None:
+            if flowchart not in msbf.flowcharts:
+                raise KeyError(f"Flowchart '{flowchart}' does not exist in '{msbf_filename}'!")
+
+            node.set_next_node(msbf.flowcharts[flowchart])
 
         return self._register_node(node)
+
+    def replace_node(self, old_node: LMS_BaseNode, new_node: LMS_BaseNode) -> None:
+        """
+        Replaces an existing node with another node. Both must be of the same type.
+
+        :param old_node: the original node.
+        :param new_node: the replacement node (should be present in the MSBF).
+        """
+        if new_node not in self:
+            raise KeyError(f"Node '{new_node.id}' does not exist in this flowchart!")
+
+        if old_node not in self:
+            raise KeyError(f"Node '{old_node.id}' does not exist in this flowchart!")
+
+        if isinstance(old_node, LMS_EntryNode):
+            raise ValueError("Entry nodes cannot be replaced!")
+
+        if type(old_node) is not type(new_node):
+            raise TypeError("Must replace nodes of the same type!")
+
+        # Point all references to the new node
+        for node in self:
+            if isinstance(node, LMS_BranchNode):
+                for case, branch in node.branches.items():
+                    if branch is not old_node:
+                        continue
+
+                    node.set_branch_case(case, new_node)
+            elif node.next_node is old_node:
+                node.set_next_node(new_node)
+
+        # Fix next node references
+        # If the replacement node is a branch node we preserve all the outgoing branches
+        if isinstance(old_node, LMS_BranchNode):
+            if new_node.case_count < old_node.case_count:
+                new_node.set_case_count(old_node.case_count)
+            for case, branch in old_node.branches.items():
+                new_node.set_branch_case(case, branch)
+        else:
+            new_node.set_next_node(old_node.next_node)
+
+        del self._nodes[old_node.id]
 
     def destroy_node(self, to_delete: LMS_BaseNode) -> None:
         """

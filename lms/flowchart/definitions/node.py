@@ -169,6 +169,11 @@ class LMS_MessageNode(LMS_BaseNode):
         return self._source_resolver.retrieve_filename(self.msbt_index)
 
     @property
+    def uses_msbt_override(self) -> bool:
+        """Returns if the MSBT is from an override instead of a source."""
+        return self._msbt_override is not None
+
+    @property
     def msbt(self) -> MSBT | None:
         """MSBT instance the node references."""
         if self._msbt_override is not None:

@@ -162,13 +162,20 @@ class MSBF:
         """
         return tuple(entry for entry in self._flowcharts.values() if node in entry)
 
-    def add_message_node(self, msbt_index: int, label_index: int) -> LMS_MessageNode:
+    def add_message_node(self, label_index: int, msbt_index: int | None = None) -> LMS_MessageNode:
         """
         Adds a message node to the MSBF. Will inherit MSBT override if supplied.
 
+        :param label_index: the index of the label in the MSBT.
         :param msbt_index: the MSBT file index.
-        :param label_index: the index of the label in the MSBT
         """
+        if msbt_index is None:
+            msbt_index = 0
+            for node in self:
+                if isinstance(node, LMS_MessageNode):
+                    msbt_index = node.msbt_index
+                    break
+
         return self._register_node(
             LMS_MessageNode(self._generate_next_id(), msbt_index, label_index,
                             source_resolver=self._source_resolver, msbt_override=self._msbt_override)

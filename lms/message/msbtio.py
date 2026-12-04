@@ -48,8 +48,7 @@ def read_msbt_path(
     Reads and retrieves a MSBT file from a given path.
 
     :param file_path: the path to the MSBT file.
-    :param attribute_config: the attribute config to use for decoding attributes.
-    :param tag_config: the tag config to use for decoding tags.
+    :param project: a Project object.
     :param suppress_tag_errors: when a tag config is used, suppress any errors while reading decoded tags.
 
     =====
@@ -63,8 +62,6 @@ def read_msbt_path(
             project=project,
             suppress_tag_errors=suppress_tag_errors,
         )
-        msbt.filename = os.path.basename(file_path)
-
     return msbt
 
 
@@ -119,8 +116,7 @@ def read_msbt(
     Reads and retrieves a MSBT file from a specified stream.
 
     :param stream: an ``IOBase``, ``BytesIO``, ``memoryview``, or ``bytes`` object.
-    :param attribute_config: the attribute config to use for decoding attributes.
-    :param tag_config: the tag config to use for decoding tags.
+    :param project: a Project object.
     :param suppress_tag_errors: when a tag config is used, suppress any errors while reading decoded tags.
 
     =====
@@ -211,11 +207,6 @@ def write_msbt_path(file_path: str | os.PathLike[str], file: MSBT) -> None:
 
     :param file_path: the path to write the file to.
     :param file: the MSBT file object.
-
-    =====
-    Usage
-    =====
-    >>> write_msbt_path("path/to/file.msbt", msbt)
     """
     with open(file_path, "wb") as stream:
         data = write_msbt(file)
@@ -223,14 +214,10 @@ def write_msbt_path(file_path: str | os.PathLike[str], file: MSBT) -> None:
 
 
 def write_msbt(file: MSBT) -> bytes:
-    """Writes a MSBT file and returns the data.
+    """
+    Writes a MSBT file and returns the data.
 
     :param file: a MSBT object.
-
-    =====
-    Usage
-    =====
-    >>> data = write_msbt(msbt)
     """
     if not isinstance(file, MSBT):
         raise lms_exceptions.LMS_Error(

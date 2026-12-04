@@ -70,7 +70,7 @@ class LMS_FieldMap:
 
     @classmethod
     def create_default_map(cls, definitions: Sequence[FieldDefinition]):
-        return cls.from_dict(cls.create_default_map(definitions), definitions)
+        return cls.from_dict(cls.create_default_dict_map(definitions), definitions)
 
     @classmethod
     def from_dict(

@@ -43,7 +43,8 @@ dependencies = [
 [project.optional-dependencies]
 docs = [
     "sphinx>=8.0.0",
-    "sphinx-rtd-theme>=2.0"
+    "sphinx-rtd-theme>=2.0",
+    "myst-parser>=4.0",
 ]
 
 [project.urls]

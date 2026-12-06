@@ -20,7 +20,7 @@ The following is supported:
 
 # Documentation
 
-PyLibMS documentation is on [readthedocs](https://pylibms.readthedocs.io/en/latest/). A simple preview is below:
+PyLibMS documentation is WIP on [readthedocs](https://pylibms.readthedocs.io/en/latest/). A simple preview is below:
 
 ## Reading
 

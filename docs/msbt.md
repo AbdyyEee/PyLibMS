@@ -1,5 +1,3 @@
-from lms.message.msbt import MSBTfrom lms.message.msbt import MSBTfrom lms.message.msbtentry import MSBTEntryfrom lms.message.msbtentry import MSBTEntryfrom lms.message.tag.lms_tag import LMS_ControlTagfrom lms.message.tag.lms_tag import LMS_ControlTagfrom lms.message.tag.lms_tag import LMS_EncodedTagfrom lms.message.lms_messagetext import LMS_MessageText
-
 # MSBT
 MSBT (**M**essage **S**tudio **B**inary **T**ext) is a file format that stores message. It is commonly used in almost
 every first party Nintendo game. Below are API examples to read, write and retrieve data from the format.

@@ -602,6 +602,14 @@ class LMS_JumpNode(LMS_BaseNode):
 
         return self._original_target_id
 
+    @next_node_id.setter
+    def next_node_id(self, next_node_id: int | None) -> None:
+        if next_node_id is not None:
+            verify_number_from_datatype(next_node_id, LMS_DataType.UINT16)
+
+        self._next_node = None
+        self._original_target_id = next_node_id
+
     @property
     def msbf_name(self) -> str | None:
         """Name of the MSBF resolved from the project."""
@@ -623,6 +631,23 @@ class LMS_JumpNode(LMS_BaseNode):
         if node is None:
             self._original_target_id = None
         return super().set_next_node(node)
+
+    def set_msbf_file(self, filename: str) -> None:
+        """
+        Sets the MSBF file based on the filename a project. This will set the flowchart to the first one in that file.
+
+        :param filename: name of the msbf file.
+        """
+        if self._source_resolver is None:
+            raise ValueError("No message data was provided!")
+
+        self.msbf_index = self._source_resolver.retrieve_source_index(filename)
+
+        if not self.msbf.flowcharts:
+            raise KeyError(f"No flowcharts exist in {filename}!")
+
+        self.set_next_node(list(self.msbf.flowcharts.values())[0])
+
 
 def verify_parameter_structure(
     value: int | tuple[int, ...] | str, parameter_type: LMS_NodeParameterType

@@ -352,8 +352,9 @@ class MSBF:
         if flowchart is not None:
             if flowchart not in msbf.flowcharts:
                 raise KeyError(f"Flowchart '{flowchart}' does not exist in '{msbf_filename}'!")
-
             node.set_next_node(msbf.flowcharts[flowchart])
+        else:
+            node.set_next_node(list(node.msbf.flowcharts.values())[0])
 
         return self._register_node(node)
 

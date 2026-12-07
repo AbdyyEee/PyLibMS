@@ -42,7 +42,8 @@ class TitleConfig:
         "The Legend of Zelda Triforce Heros",
         "The Legend of Zelda Skyward Sword",
         "Tomodachi Life Living the Dream",
-        "Tomodachi Life NA-EU"
+        "Tomodachi Life NA-EU",
+        "Rusty's Real Deal Baseball"
     ]
 
     def __init__(

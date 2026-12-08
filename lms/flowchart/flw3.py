@@ -1,6 +1,8 @@
 from dataclasses import dataclass
 from typing import Literal
 
+from colorama import deinit
+
 from lms.common.field.io import read_field, write_field
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.common.field.lms_field import LMS_FieldMap, LMS_Field
@@ -83,7 +85,7 @@ def read_flw3(
 
                 reader.seek(parameter_offset)
                 definition = get_config_definition(
-                    config, LMS_NodeType.BRANCH, condition_id
+                    config, LMS_NodeType.BRANCH, condition_id, parameter_type
                 )
                 parameter_value = evaluate_node_parameter(
                     reader, section_start, parameter_type, definition
@@ -105,7 +107,7 @@ def read_flw3(
 
                 reader.seek(parameter_offset)
 
-                definition = get_config_definition(config, LMS_NodeType.EVENT, event_id)
+                definition = get_config_definition(config, LMS_NodeType.EVENT, event_id, parameter_type)
                 parameter_value = evaluate_node_parameter(
                     reader, section_start, parameter_type, definition
                 )
@@ -175,10 +177,19 @@ def get_config_definition(
         config: NodeConfig | None,
         node_type: Literal[LMS_NodeType.BRANCH, LMS_NodeType.EVENT],
         identifier: int,
+        parameter_type: LMS_NodeParameterType,
 ) -> NodeDefinition:
-    return (
-        None if config is None else config.get_definition_by_id(identifier, node_type)
-    )
+    if config is None:
+        return None
+
+    definition = config.get_definition_by_id(identifier, node_type)
+    # Ensure the parameter type of the node matches the definition
+    # Since IDs may be duplicated across handlers this check will ensure the
+    # correct definition is read for that datatype (even if that may be inaccurate game-wise, a fallbak measure)
+    if definition is not None and definition.parameter_type is not parameter_type:
+        return None
+
+    return definition
 
 
 def evaluate_node_parameter(

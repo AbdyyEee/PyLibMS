@@ -1,8 +1,6 @@
 from dataclasses import dataclass
 from typing import Literal
 
-from colorama import deinit
-
 from lms.common.field.io import read_field, write_field
 from lms.common.field.lms_datatype import LMS_DataType
 from lms.common.field.lms_field import LMS_FieldMap, LMS_Field

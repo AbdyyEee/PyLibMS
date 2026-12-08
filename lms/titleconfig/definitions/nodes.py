@@ -164,7 +164,7 @@ class NodeDefinition:
             )
 
         if (
-            case_format := data.get("case_format", "")
+            case_format := data.get("case_format")
         ) and node_type == LMS_NodeType.EVENT:
             raise ValueError(
                 f"There may only be case_format for branch nodes, '{name}' is an event definition!"

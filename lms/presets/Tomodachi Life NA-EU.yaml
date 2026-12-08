@@ -5,7 +5,7 @@ nodes:
       - id: 0
         name: EvaluateExpression
         parameter_type: string
-        case_options:
+        enum_options:
           0: "true"
           1: "false"
         parameters:
@@ -19,7 +19,7 @@ nodes:
       - id: 15
         name: EvaluateMiiGender
         parameter_type: string
-        case_options:
+        enum_options:
           0: "Male"
           1: "Female"
         parameters:
@@ -27,13 +27,13 @@ nodes:
       - id: 16
         name: EvaluateLayoutResult
         parameter_type: string
-        case_format: "button $case clicked"
+        enum_options: "button $case clicked"
         parameters:
           - name: layout
       - id: 30
         name: EvaluateMiiRelationshipScore
         parameter_type: p32_1
-        case_options:
+        enum_options:
           0: "Status.BEST (80+)"
           1: "Status.GOOD (60-79)"
           2: "Status.AVERAGE (40-59)"
@@ -82,13 +82,13 @@ nodes:
       - id: 16
         name: MiiHasPhraseSet
         parameter_type: p32_1
-        case_options:
+        enum_options:
           0: "true"
           1: "false"
         parameters:
           - name: Parameter
-            datatype: list
-            list_items:
+            datatype: enum
+            enum_members:
               - Worried_Phrase
               - Good_Phrase
               - Nervous_Phrase

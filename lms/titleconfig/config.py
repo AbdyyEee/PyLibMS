@@ -36,7 +36,7 @@ class TitleConfig:
 
     GAME_PRESET = Literal[
         "Animal Crossing New Leaf",
-        "Nintendo Badge Arcade"
+        "Nintendo Badge Arcade",
         "Pikmin 3",
         "The Legend of Zelda A Link Between Worlds",
         "The Legend of Zelda Triforce Heros",

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import string
+from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Generator, TypeAlias, Mapping, TYPE_CHECKING, Iterator
 
@@ -24,6 +25,11 @@ LMS_NodeParameter: TypeAlias = LMS_FieldMap | int | str | tuple[int, ...]
 
 NO_VALUE = 0xFFFF
 
+@dataclass(frozen=True, slots=True)
+class LMS_CaseOptions:
+    cases: tuple[int, ...]
+    label: str
+    node: LMS_BaseNode | None
 
 class LMS_BaseNode:
     """
@@ -334,9 +340,7 @@ class LMS_BranchNode(LMS_BaseNode):
         """The node branches."""
         return MappingProxyType(self._branches)
 
-    def get_case_options(
-        self, compress_shared_references: bool = False
-    ) -> list[tuple[tuple[int, ...], str, LMS_BaseNode | None]]:
+    def get_case_options(self, compress_shared_references: bool = False) -> tuple[LMS_CaseOptions, ...]:
         """
         Retrieves the cases from this node formatted with the proper messages.
 
@@ -366,9 +370,9 @@ class LMS_BranchNode(LMS_BaseNode):
                     else:
                         formatted_message = self._format_case_message(case, case_format)
 
-                    result.append(((case,), formatted_message, branch))
+                    result.append(LMS_CaseOptions((case,), formatted_message, branch))
 
-                return result
+                return tuple(result)
 
             if definition.case_format is not None:
                 if compress_shared_references:
@@ -376,15 +380,15 @@ class LMS_BranchNode(LMS_BaseNode):
                         case_message = self._format_case_message(
                             _merge_shared_cases(cases), definition.case_format
                         )
-                        result.append((tuple(cases), case_message, branch))
+                        result.append(LMS_CaseOptions(tuple(cases), case_message, branch))
                 else:
                     for case, branch in self._branches.items():
                         case_message = self._format_case_message(
                             case, definition.case_format
                         )
-                        result.append(((case,), case_message, branch))
+                        result.append(LMS_CaseOptions((case,), case_message, branch))
 
-                return result
+                return tuple(result)
 
         if compress_shared_references:
             for branch, cases in case_map.items():
@@ -393,13 +397,13 @@ class LMS_BranchNode(LMS_BaseNode):
                     if len(cases) == 1
                     else f"Cases {_merge_shared_cases(cases)}"
                 )
-                result.append((tuple(cases), case_message, branch))
+                result.append(LMS_CaseOptions(tuple(cases), case_message, branch))
         else:
             for case, branch in self._branches.items():
                 case_message = f"Case {case}"
-                result.append(((case,), case_message, branch))
+                result.append(LMS_CaseOptions((case, ), case_message, branch))
 
-        return result
+        return tuple(result)
 
     def _format_case_message(self, case_prefix: str, case_format: str):
         prefix = string.Template(case_format)

@@ -47,6 +47,11 @@ nodes:
         parameter_type: string
         parameters:
           - name: expression
+      - id: 5
+        name: DebugPrint
+        parameter_type: string
+        parameters:
+          - name: message
       - id: 58
         name: SetupButtonPrompt
         next_node_dependency: true
@@ -89,10 +94,10 @@ nodes:
           - name: Parameter
             datatype: enum
             enum_members:
-              - Worried_Phrase
-              - Good_Phrase
-              - Nervous_Phrase
-              - Despond_Phrase
+              0: Worried_Phrase
+              1: Good_Phrase
+              2: Nervous_Phrase
+              3: Despond_Phrase
 projects:
   global:
     colors:

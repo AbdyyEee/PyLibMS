@@ -141,20 +141,36 @@ class TitleConfig:
         node_map = {}
         for name, definition in nodes.items():
 
-            for node_data in [nodes.get("global", {}), definition]:
-                branch_definitions = {
-                    node["id"]: NodeDefinition.from_dict(
-                        node["id"], LMS_NodeType.BRANCH, node
-                    )
-                    for node in node_data.get("branch", [])
-                }
+            branch_definitions = {}
+            event_definitions = {}
 
-                event_definitions = {
-                    node["id"]: NodeDefinition.from_dict(
-                        node["id"], LMS_NodeType.EVENT, node
-                    )
-                    for node in node_data.get("event", [])
-                }
+            for node_data in [nodes.get("global", {}), definition]:
+
+                if not node_data:
+                    continue
+
+                # Optional ID override support
+                # Most notably in Tomodachi Life, node ids are duplicated across separate handlers
+                # Same node, different ID so we allow mapping them based on handler keys
+                for node in node_data.get("branch", []):
+                    overrides = node.get("id_overrides", {})
+                    if name in overrides:
+                        node_id = overrides[name]
+                    else:
+                        node_id = node.get("id")
+
+                    if node_id is not None:
+                        branch_definitions[node_id] = NodeDefinition.from_dict(node_id, LMS_NodeType.BRANCH, node)
+
+                for node in node_data.get("event", []):
+                    overrides = node.get("id_overrides", {})
+                    if name in overrides:
+                        node_id = overrides[name]
+                    else:
+                        node_id = node.get("id")
+
+                    if node_id is not None:
+                        event_definitions[node_id] = NodeDefinition.from_dict(node_id, LMS_NodeType.EVENT, node)
 
             node_map[name] = NodeConfig(branch_definitions, event_definitions)
 

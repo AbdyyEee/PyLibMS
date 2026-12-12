@@ -16,6 +16,32 @@ nodes:
         case_format: "$var == $case"
         parameters:
           - name: var
+    event:
+      - id: 3
+        name: SetVariable
+        id_overrides:
+          SongDance: 2
+          Touch: 2
+        parameter_type: string
+        parameters:
+          - name: expression
+      - name: DebugPrint
+        id_overrides:
+          House: 5
+          Location: 5
+          Drama: 8
+        parameter_type: string
+        parameters:
+          - name: message
+      - name: PlaySE
+        id_overrides:
+          Drama: 96
+          SongDance: 58
+        parameter_type: string
+        parameters:
+          - name: name
+  Drama:
+    branch:
       - id: 15
         name: EvaluateMiiGender
         parameter_type: string
@@ -27,9 +53,41 @@ nodes:
       - id: 16
         name: EvaluateLayoutResult
         parameter_type: string
-        enum_options: "button $case clicked"
+        case_format: "button $case clicked"
         parameters:
           - name: layout
+    event:
+      - id: 90
+        name: LoadSEGroup
+        parameter_type: string
+        parameters:
+          - name: group
+            description: ''
+      - id: 106
+        name: SetLayoutVisibility
+        parameter_type: string
+        parameters:
+          - name: layout,visibility
+  House: {}
+  Location: {}
+  SongDance: {}
+  Touch:
+    branch:
+      - id: 16
+        name: MiiHasPhrase
+        parameter_type: p32_1
+        enum_options:
+          0: "true"
+          1: "false"
+        parameters:
+          - name: phrase
+            datatype: enum
+            enum_members:
+              0: Catchphrase
+              1: Good_Phrase
+              2: Nervous_Phrase
+              3: Despond_Phrase
+              4: Worried_Phrase
       - id: 30
         name: EvaluateMiiRelationshipScore
         parameter_type: p32_1
@@ -42,62 +100,18 @@ nodes:
         parameters:
           - name: Parameter
     event:
-      - id: 3
-        name: SetVariable
-        parameter_type: string
-        parameters:
-          - name: expression
-      - id: 5
-        name: DebugPrint
-        parameter_type: string
-        parameters:
-          - name: message
-      - id: 58
-        name: SetupButtonPrompt
-        next_node_dependency: true
-        parameter_type: string
-        parameters:
-          - name: var
-      - id: 90
-        name: LoadSEGroup
-        parameter_type: string
-        parameters:
-          - name: group
-            description: ''
-      - id: 96
-        name: PlaySE
-        parameter_type: string
-        parameters:
-          - name: name
-      - id: 106
-        name: SetLayoutVisibility
-        parameter_type: string
-        parameters:
-          - name: layout,visibility
-  UnknownHandler00:
-    event:
       - id: 48
         name: SetupMessage
         parameter_type: p16_16
         parameters:
           - name: "Parameter 1"
           - name: "Parameter 2"
-  UnknownHandler01:
-    branch:
-      - id: 16
-        name: MiiHasPhraseSet
-        parameter_type: p32_1
-        enum_options:
-          0: "true"
-          1: "false"
+      - id: 58
+        name: SetupButtonPrompt
+        next_node_dependency: true
+        parameter_type: string
         parameters:
-          - name: Parameter
-            datatype: enum
-            enum_members:
-              0: Worried_Phrase
-              1: Good_Phrase
-              2: Nervous_Phrase
-              3: Despond_Phrase
+          - name: var
 projects:
   global:
     colors:

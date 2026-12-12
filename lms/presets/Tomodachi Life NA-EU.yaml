@@ -16,6 +16,26 @@ nodes:
         case_format: "$var == $case"
         parameters:
           - name: var
+      - id: 3
+        name: RandomChance
+        parameter_type: p32_0
+        enum_options:
+          0: "$chance%"
+          1: "else"
+        parameters:
+          - name: chance
+      - id: 4
+        name: RandomChoice
+        parameter_type: p8_8_16
+        enum_options:
+          0: "$chance_1%"
+          1: "$chance_2%"
+          2: "$chance_3%"
+          3: "else"
+        parameters:
+          - name: chance_1
+          - name: chance_2
+          - name: chance_3
     event:
       - id: 3
         name: SetVariable
@@ -33,6 +53,17 @@ nodes:
         parameter_type: string
         parameters:
           - name: message
+      - name: SetupMessage
+        id_overrides:
+          Drama: 53
+          Touch: 48
+        next_node_dependency: true
+        parameter_type: p16_16
+        parameters:
+          - name: "pre_delay"
+            description: "Frames (out of 30fps) to wait before displaying/saying the message."
+          - name: "post_delay"
+            description: "Frames (out of 30fps) to wait after displaying/saying the message."
       - name: PlaySE
         id_overrides:
           Drama: 96
@@ -56,6 +87,15 @@ nodes:
         case_format: "button $case clicked"
         parameters:
           - name: layout
+      - id: 54
+        name: SetupBubble
+        next_node_dependency: true
+        parameter_type: p16_16
+        parameters:
+          - name: "pre_delay"
+            description: "Frames (out of 30fps) to wait before displaying/saying the bubble."
+          - name: "post_delay"
+            description: "Frames (out of 30fps) to wait after displaying/saying the bubble."
     event:
       - id: 90
         name: LoadSEGroup
@@ -100,12 +140,6 @@ nodes:
         parameters:
           - name: Parameter
     event:
-      - id: 48
-        name: SetupMessage
-        parameter_type: p16_16
-        parameters:
-          - name: "Parameter 1"
-          - name: "Parameter 2"
       - id: 58
         name: SetupButtonPrompt
         next_node_dependency: true

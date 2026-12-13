@@ -27,7 +27,7 @@ class SourceResolver:
                  language: str | None = None):
         self._config = config
         self._project = project
-        self._message_root = Path(message_root or "")
+        self._message_root = Path(message_root) if message_root else None
         self._node_config = node_config
 
         self.resolved_cache: dict[str, MSBT | UMSBT | MSBF] = {}
@@ -91,26 +91,19 @@ class SourceResolver:
         return self.resolve_source(source_index, self._msbt_extension)
 
     # TODO: narrow matches better by not stripping base paths when utilizing os.path.basename
-    def resolve_source(self, source_index: int, extension: FileExtension) -> MSBT | MSBF:
+    def resolve_source(self, source_index: int, extension: FileExtension) -> MSBT | MSBF | None:
         from lms.message.msbtio import read_msbt_path
         from lms.message.umsbtio import read_umsbt_path
         from lms.flowchart.msbfio import read_msbf_path
 
-        # File is in the cache, retrieve it instantly
-        try:
-            source_path = self._project.sources[source_index]
-        except KeyError as e:
-            raise IndexError(f"The source '{source_path}' could not be mapped to a file in the message root!") from e
+        if not (0 <= source_index < len(self._file_map)):
+            return None
 
+        source_path = self._project.sources[source_index]
         filename = os.path.basename(source_path).replace(extension.source_format, extension)
 
         if filename in self.resolved_cache:
             return self.resolved_cache[filename]
-
-        try:
-            source_path = self._project.sources[source_index]
-        except KeyError as e:
-            raise KeyError(f"Could not find '{filename}' in the message root!") from e
 
         filename = os.path.basename(source_path).replace(extension.source_format, extension)
 
@@ -118,7 +111,7 @@ class SourceResolver:
             return self.resolved_cache[filename]
 
         if (matches := self._file_map.get(filename)) is None:
-            raise KeyError(f"Could not find '{filename}' in the message root!")
+            return None
 
         real_path = matches[0]
         match extension:

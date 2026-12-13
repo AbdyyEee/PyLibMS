@@ -617,7 +617,7 @@ class LMS_JumpNode(LMS_BaseNode):
     @property
     def msbf_name(self) -> str | None:
         """Name of the MSBF resolved from the project."""
-        if self._source_resolver is None:
+        if self._source_resolver is None or self.msbf_index is None:
             return None
 
         return self._source_resolver.retrieve_filename(self.msbf_index)
@@ -625,7 +625,7 @@ class LMS_JumpNode(LMS_BaseNode):
     @property
     def msbf(self) -> MSBF | None:
         """MSBF instance the node reference."""
-        if self._source_resolver is None:
+        if self._source_resolver is None or self.msbf_index is None:
             return None
 
         self._source_resolver.validate()

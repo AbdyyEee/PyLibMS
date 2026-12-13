@@ -71,7 +71,7 @@ def write_field(
         case LMS_DataType.DOUBLE:
             writer.write_double(field.value)
         case LMS_DataType.ENUM:
-            value = list(field.enum_members.values()).index(field.value)
+            value = {enum:i for i, enum in field.enum_members.items()}[field.value]
             if write_variable_width_value is not None:
                 write_variable_width_value(value)
             else:

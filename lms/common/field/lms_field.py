@@ -59,7 +59,7 @@ class LMS_FieldMap:
                 case LMS_DataType.STRING:
                     map[definition.name] = ""
                 case LMS_DataType.ENUM:
-                    map[definition.name] = definition.enum_members[0]
+                    map[definition.name] = list(definition.enum_members.values())[0]
                 case LMS_DataType.BOOL:
                     map[definition.name] = False
                 case LMS_DataType.FLOAT32 | LMS_DataType.DOUBLE:

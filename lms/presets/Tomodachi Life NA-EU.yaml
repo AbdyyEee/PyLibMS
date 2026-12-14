@@ -4,28 +4,34 @@ nodes:
     branch:
       - id: 0
         name: EvaluateExpression
+        description: "Evaluate an expression."
         parameter_type: string
         enum_options:
           0: "true"
           1: "false"
         parameters:
           - name: exp
+            description: "The expression."
       - id: 1
         name: SwitchVariable
         parameter_type: string
         case_format: "$var == $case"
         parameters:
           - name: var
+            description: "Variable to evaluate."
       - id: 3
         name: RandomChance
+        description: "Changes flow based on a random chance."
         parameter_type: p32_0
         enum_options:
           0: "$chance%"
           1: "else"
         parameters:
           - name: chance
+            description: "Chance for the event to occur as a %."
       - id: 4
         name: RandomChoice
+        description: "Changes flow based on a random choice."
         parameter_type: p8_8_16
         enum_options:
           0: "$chance_1%"
@@ -34,11 +40,15 @@ nodes:
           3: "else"
         parameters:
           - name: chance_1
+            description: "Chance for the event to occur as a %."
           - name: chance_2
+            description: "Chance for the event to occur as a %."
           - name: chance_3
+            description: "Chance for the event to occur as a %."
     event:
       - id: 3
         name: SetVariable
+        description: "Set a variabke."
         id_overrides:
           SongDance: 2
           Touch: 2
@@ -54,6 +64,7 @@ nodes:
         parameters:
           - name: message
       - name: SetupMessage
+        description: "Setup a message for a Mii."
         id_overrides:
           Drama: 53
           Touch: 48
@@ -65,12 +76,14 @@ nodes:
           - name: "post_delay"
             description: "Frames (out of 30fps) to wait after displaying/saying the message."
       - name: PlaySE
+        description: "Play a sound effect by its name in a group."
         id_overrides:
           Drama: 96
           SongDance: 58
         parameter_type: string
         parameters:
           - name: name
+            description: "Name of the sound effect."
   Drama:
     branch:
       - id: 15
@@ -142,10 +155,12 @@ nodes:
     event:
       - id: 58
         name: SetupButtonPrompt
+        description: "Set up button options on screen. Each button seperated by a pagebreak tag."
         next_node_dependency: true
         parameter_type: string
         parameters:
           - name: var
+            description: "The variable to store the button index that was clicked."
 projects:
   global:
     colors:

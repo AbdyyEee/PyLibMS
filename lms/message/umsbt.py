@@ -45,7 +45,7 @@ class UMSBT:
     def file_map(self) -> Mapping[str, MSBT]:
         """Maps of files to their names tied to this instance."""
         return MappingProxyType(
-            {f"{i}.msbt" if not self._languages else f"{self._languages[i]}.msbt":
+            {f"{i}.msbt" if not self._languages else f"{self._languages.get(i, i)}.msbt":
                  msbt for i, msbt in enumerate(self._files)}
         )
 

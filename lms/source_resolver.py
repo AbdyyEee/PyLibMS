@@ -31,7 +31,6 @@ class SourceResolver:
         self._node_config = node_config
 
         self.resolved_cache: dict[str, MSBT | UMSBT | MSBF] = {}
-        self._msbt_extension = FileExtension.MSBT
 
         self._file_map: dict[str, list[Path]] = {}
         for path in self._message_root.rglob("*"):
@@ -46,17 +45,36 @@ class SourceResolver:
 
         self._language = language
 
+        has_umsbt = False
+        for file in self._file_map:
+            if file.endswith(FileExtension.UMSBT):
+                has_umsbt = True
+                break
+
+        self._msbt_extension = FileExtension.UMSBT if language is not None and has_umsbt else FileExtension.MSBT
+
     @property
     def file_map(self) -> Mapping[str, Path]:
         return MappingProxyType(self._file_map)
+
+    @property
+    def msbt_extension(self) -> FileExtension.MSBT | FileExtension.UMSBT:
+        return self._msbt_extension
 
     def map_sources(self, extension: FileExtension) -> Mapping[str, bool]:
         files = {}
         for file in self._project.sources:
             if not file.endswith(extension.source_format):
                 continue
-            file = os.path.basename(file).replace(extension.source_format, extension)
-            files[file] = file in self._file_map
+
+            real_filename = os.path.basename(file).replace(extension.source_format, extension)
+
+            if extension is FileExtension.UMSBT:
+                display_name = f"{Path(file).stem}_{self._language}{FileExtension.MSBT}"
+            else:
+                display_name = real_filename
+
+            files[display_name] = real_filename in self._file_map
         return files
 
     def validate(self) -> None:
@@ -96,15 +114,10 @@ class SourceResolver:
         from lms.message.umsbtio import read_umsbt_path
         from lms.flowchart.msbfio import read_msbf_path
 
-        if not (0 <= source_index < len(self._file_map)):
+        if not (0 <= source_index < len(self._project.sources)):
             return None
 
         source_path = self._project.sources[source_index]
-        filename = os.path.basename(source_path).replace(extension.source_format, extension)
-
-        if filename in self.resolved_cache:
-            return self.resolved_cache[filename]
-
         filename = os.path.basename(source_path).replace(extension.source_format, extension)
 
         if filename in self.resolved_cache:
@@ -129,8 +142,8 @@ class SourceResolver:
                         language_index = languages[self._language]
                         break
 
-                if language_index is None:
-                    raise KeyError(f"The language '{self._language}' could not be mapped to a UMSBT!")
+                if language_index is None or language_index >= len(umsbt.files):
+                    return None
 
                 file = umsbt.files[language_index]
             case FileExtension.MSBF:
@@ -142,8 +155,14 @@ class SourceResolver:
 
     def retrieve_source_index(self, file: str) -> int:
         extension = FileExtension(Path(file).suffix)
+        stem = Path(file).stem
+
+        if extension is FileExtension.MSBT and self._msbt_extension is FileExtension.UMSBT and self._language is not None:
+            stem = stem.removesuffix(f"_{self._language}")
+
+        source_name = f"{stem}{extension.source_format}"
         try:
-            return [os.path.basename(file) for file in self._project.sources].index(file.replace(extension, extension.source_format))
+            return [os.path.basename(file) for file in self._project.sources].index(source_name)
         except ValueError as e:
             raise ValueError(f"The source '{file}' could not be mapped to a file in the message root!") from e
 

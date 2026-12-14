@@ -1,7 +1,7 @@
 import os
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Mapping, Sequence
+from typing import TYPE_CHECKING, Mapping, Sequence, Literal
 from unittest import case
 
 from lms.source_extension import FileExtension
@@ -58,7 +58,7 @@ class SourceResolver:
         return MappingProxyType(self._file_map)
 
     @property
-    def msbt_extension(self) -> FileExtension.MSBT | FileExtension.UMSBT:
+    def msbt_extension(self) -> Literal[FileExtension.MSBT | FileExtension.UMSBT]:
         return self._msbt_extension
 
     def map_sources(self, extension: FileExtension) -> Mapping[str, bool]:

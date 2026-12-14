@@ -35,7 +35,7 @@ class NodeConfig:
 
     def add_definition(
         self,
-        node_type: LMS_NodeType.BRANCH | LMS_NodeType.EVENT,
+        node_type: Literal[LMS_NodeType.BRANCH | LMS_NodeType.EVENT],
         data: Mapping[str, Any],
     ) -> None:
         """
@@ -107,7 +107,7 @@ class NodeDefinition:
     name: str
     id: int
     description: str
-    type: LMS_NodeType.BRANCH | LMS_NodeType.EVENT
+    type: Literal[LMS_NodeType.BRANCH | LMS_NodeType.EVENT]
     parameter_type: LMS_NodeParameterType
     parameter_definitions: tuple[FieldDefinition, ...]
     case_format: str

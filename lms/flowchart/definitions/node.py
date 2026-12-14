@@ -189,7 +189,7 @@ class LMS_MessageNode(LMS_BaseNode):
             return None
 
         self._source_resolver.validate()
-        return self._source_resolver.resolve_source(self.msbt_index, FileExtension.MSBT)
+        return self._source_resolver.resolve_source(self.msbt_index, self._source_resolver.msbt_extension)
 
     @property
     def msbt_entry(self) -> MSBTEntry:
@@ -289,7 +289,7 @@ class LMS_BranchNode(LMS_BaseNode):
         """
         Alters the definition of the node.
 
-        :param definition: the new NodeDefinition.
+        :param definition: the new NodeDefinition. None to clear the node of a definition.
         :param parameters: optional keyword arguments of parameters matching the definition.
         """
         if definition.type is not LMS_NodeType.BRANCH:
@@ -304,6 +304,14 @@ class LMS_BranchNode(LMS_BaseNode):
         self._condition_id = definition.id
         self._parameter_value = fields
         self._parameter_type = definition.parameter_type
+
+    def clear_definition(self) -> None:
+        """Clears the definition of the node and resets parameters to default encoded values."""
+        if self.definition is None:
+            return
+
+        self._definition = None
+        self._parameter_value = get_default_parameter(self.parameter_type)
 
     @property
     def definition(self) -> NodeDefinition | None:
@@ -548,6 +556,14 @@ class LMS_EventNode(LMS_BaseNode):
         self._event_id = definition.id
         self._parameter_value = fields
         self._parameter_type = definition.parameter_type
+
+    def clear_definition(self) -> None:
+        """Clears the definition of the node and resets parameters to default encoded values."""
+        if self.definition is None:
+            return
+
+        self._definition = None
+        self._parameter_value = get_default_parameter(self.parameter_type)
 
     @property
     def name(self) -> str | None:

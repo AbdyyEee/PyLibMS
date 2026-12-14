@@ -129,6 +129,7 @@ class NodeDefinition:
 
         for i, parameter in enumerate(data.get("parameters", ())):
             datatype_from_dict = parameter.get("datatype", None)
+            parameter_description = parameter.get("description", "")
 
             enum_members = MappingProxyType(parameter.get("enum_members", {}))
 
@@ -138,12 +139,12 @@ class NodeDefinition:
                 else:
                     datatype_from_dict = parameter_type.sliced_datatype[i]
                 definition = FieldDefinition(
-                    parameter["name"], description, datatype_from_dict, enum_members
+                    parameter["name"], parameter_description, datatype_from_dict, enum_members
                 )
             else:
                 definition = FieldDefinition(
                     parameter["name"],
-                    description,
+                    parameter_description,
                     LMS_DataType.from_string(datatype_from_dict),
                     enum_members,
                 )

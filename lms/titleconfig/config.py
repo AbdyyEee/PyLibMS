@@ -28,6 +28,8 @@ STYLE_KEY = "styles"
 SOURCE_KEY = "source_files"
 NODE_KEY = "nodes"
 
+SYSTEM_GROUP = 0
+COLOR_INDEX = 3
 
 class TitleConfig:
     """
@@ -372,8 +374,16 @@ def tag_to_dict(
         "tag_index": tag_index,
     }
     if tag_definition.parameters:
+
+
         parameters = []
         for parameter in tag_definition.parameters:
+            # For [System:Color rgba] tags the 'name' parameter is often leftover
+            # Since it is a string, it always causes parsing errors when left.
+            # Only rgba is utilized so prevent adding it to the config
+            if group_id == SYSTEM_GROUP and tag_index == COLOR_INDEX and parameter.name == "name":
+                continue
+
             definition = {
                 "name": parameter.name,
                 "datatype": parameter.datatype.name.lower(),

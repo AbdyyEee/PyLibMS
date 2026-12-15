@@ -45,16 +45,37 @@ nodes:
             description: "Chance for the event to occur as a %."
           - name: chance_3
             description: "Chance for the event to occur as a %."
+      - name: Fork
+        description: "Fork node for simualtonous execution of actions."
+        id_overrides:
+          Drama: 5
+          House: 5
+          Location: 5
+        case_format: "Fork $case"
+        parameter_type: string
     event:
+      - id: 1
+        name: WaitFrames
+        description: "Wait a number of frames (30fps)."
+        parameter_type: p32_0
+        parameters:
+          - name: frames
       - id: 3
         name: SetVariable
-        description: "Set a variabke."
+        description: "Set a variable."
         id_overrides:
           SongDance: 2
           Touch: 2
         parameter_type: string
         parameters:
           - name: expression
+      - name: Join
+        description: "Join the nodes after a fork."
+        id_overrides:
+          Drama: 4
+          House: 4
+          Location: 4
+        parameter_type: string
       - name: DebugPrint
         id_overrides:
           House: 5
@@ -107,34 +128,12 @@ nodes:
         parameters:
           - name: animation
             description: "The animation name."
-  Drama:
-    branch:
-      - id: 15
-        name: EvaluateMiiGender
-        parameter_type: string
-        enum_options:
-          0: "Male"
-          1: "Female"
-        parameters:
-          - name: Mii
-      - id: 16
-        name: EvaluateLayoutResult
-        parameter_type: string
-        case_format: "button $case clicked"
-        parameters:
-          - name: layout
-      - id: 54
-        name: SetupBubble
-        next_node_dependency: true
-        parameter_type: p16_16
-        parameters:
-          - name: "pre_delay"
-            description: "Frames (out of 30fps) to wait before displaying/saying the bubble."
-          - name: "post_delay"
-            description: "Frames (out of 30fps) to wait after displaying/saying the bubble."
-    event:
-      - id: 51
-        name: SetMiiExpression
+      - name: SetMiiExpression
+        id_overrides:
+          House: 39
+          Touch: 43
+          Location: 43
+          Drama: 51
         parameter_type: p32_1
         parameters:
           - name: expression
@@ -170,6 +169,32 @@ nodes:
               27: Custom27
               28: Custom28
               29: Custom29
+  Drama:
+    branch:
+      - id: 15
+        name: EvaluateMiiGender
+        parameter_type: string
+        enum_options:
+          0: "Male"
+          1: "Female"
+        parameters:
+          - name: Mii
+      - id: 16
+        name: EvaluateLayoutResult
+        parameter_type: string
+        case_format: "button $case clicked"
+        parameters:
+          - name: layout
+      - id: 54
+        name: SetupBubble
+        next_node_dependency: true
+        parameter_type: p16_16
+        parameters:
+          - name: "pre_delay"
+            description: "Frames (out of 30fps) to wait before displaying/saying the bubble."
+          - name: "post_delay"
+            description: "Frames (out of 30fps) to wait after displaying/saying the bubble."
+    event:
       - id: 90
         name: LoadSEGroup
         parameter_type: string

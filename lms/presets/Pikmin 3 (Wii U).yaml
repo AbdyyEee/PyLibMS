@@ -1,5 +1,4 @@
-game: Pikmin 3
-# TODO: Game uses MSBF, add node definitions https://pikmintkb.com/wiki/MSBF_file_(Pikmin_3)
+game: Pikmin 3 (Wii U)
 projects:
   global:
     colors:

@@ -84,6 +84,29 @@ nodes:
         parameters:
           - name: name
             description: "Name of the sound effect."
+      - name: SelectMii
+        description: "Select a Mii actor by label (Mii00, Mii01, names created in _build file)"
+        next_node_dependency: true
+        id_overrides:
+          House: 27
+          Location: 31
+          SongDance: 33
+          Drama: 39
+        parameter_type: string
+        parameters:
+          - name: mii
+            description: "The mii name."
+      - name: PlayMiiAnimation
+        description: "Plays an animation on a Mii. Must be defined in _build MSBT."
+        id_overrides:
+          House: 32
+          Location: 36
+          SongDance: 38
+          Drama: 44
+        parameter_type: string
+        parameters:
+          - name: animation
+            description: "The animation name."
   Drama:
     branch:
       - id: 15
@@ -110,6 +133,43 @@ nodes:
           - name: "post_delay"
             description: "Frames (out of 30fps) to wait after displaying/saying the bubble."
     event:
+      - id: 51
+        name: SetMiiExpression
+        parameter_type: p32_1
+        parameters:
+          - name: expression
+            datatype: enum
+            enum_members:
+              0: Normal
+              1: Smile
+              2: Anger
+              3: Sorrow
+              4: Surprise
+              5: Blink
+              6: NormalOpenMouth
+              7: SmileOpenMouth
+              8: AngerOpenMouth
+              9: SorrowOpenMouth
+              10: SurpriseOpenMouth
+              11: BlinkOpenMouth
+              12: WinkLeft
+              13: WinkRight
+              14: WinkLeftOpenMouth
+              15: WinkRightOpenMouth
+              16: LikeWinkLeft
+              17: LikeWinkRight
+              18: Frustrated
+              19: Custom19
+              20: Custom20
+              21: Custom21
+              22: Custom22
+              23: Custom23
+              24: Custom24
+              25: Custom25
+              26: Custom26
+              27: Custom27
+              28: Custom28
+              29: Custom29
       - id: 90
         name: LoadSEGroup
         parameter_type: string

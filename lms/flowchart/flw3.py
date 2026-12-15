@@ -202,8 +202,11 @@ def evaluate_node_parameter(
     # and cast individual parameters to any LMS_Datatype.
     # This is my understanding of how node parameters work, but updating may be necessary as more research surfaces.
     if definition is not None:
-        result = {}
+        if not definition.parameter_definitions:
+            reader.skip(4)
+            return LMS_FieldMap({})
 
+        result = {}
         if parameter_type is LMS_NodeParameterType.STRING:
             param_definition = definition.parameter_definitions[0]
             value = reader.read_string_offset(section_start)
@@ -296,9 +299,11 @@ def write_flw3(
 
                     definition = node.definition
                     if definition is not None:
-                        parameter_definition = definition.parameter_definitions[0]
-                        field = node.parameter_value[parameter_definition.name]
-                        string_table.append(field.value)
+                        if definition.parameter_definitions:
+                            parameter_definition = definition.parameter_definitions[0]
+                            string_table.append(node.parameter_value[parameter_definition.name].value)
+                        else:
+                            string_table.append("")
                     else:
                         string_table.append(node.parameter_value)
 
@@ -327,9 +332,11 @@ def write_flw3(
                     string_offsets.append(writer.tell())
 
                     if isinstance(node.parameter_value, LMS_FieldMap):
-                        parameter_definition = node.definition.parameter_definitions[0]
-                        field = node.parameter_value[parameter_definition.name]
-                        string_table.append(field.value)
+                        if node.definition.parameter_definitions:
+                            parameter_definition = node.definition.parameter_definitions[0]
+                            string_table.append(node.parameter_value[parameter_definition.name].value)
+                        else:
+                            string_table.append("")
                     else:
                         string_table.append(node.parameter_value)
 

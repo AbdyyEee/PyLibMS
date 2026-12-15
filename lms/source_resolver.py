@@ -1,8 +1,9 @@
+from __future__ import annotations
+
 import os
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Mapping, Sequence, Literal
-from unittest import case
 
 from lms.source_extension import FileExtension
 from lms.titleconfig.config import TitleConfig

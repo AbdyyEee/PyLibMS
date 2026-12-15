@@ -11,12 +11,12 @@ PyLibMS is a library built in Python 3.11 and above for reading and writing of r
 
 The following is supported:
 
-| Format  | Read | Write | Support                                                                                                                                                                                      |
-|---------|------|-------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| `MSBT`  | ✅   | ✅    | 1:1 reading and writing. Support for majority of sections. Full attribute (`ATR1`) decoding with configurations. Tag decoding 1:1 with the official Nintendo `.mstxt` file format.           |
-| `UMSBT` | ✅   | ✅    | 1:1 reading and writing. Accessing, adding, inserting and deleting `MSBT` files within `UMSBT` archives.                                                                                     |
-| `MSBF`  | ✅   | ✅    | 1:1 reading and writing flowcharts (`FLW3`). Support for custom node definitions, attaching names and descriptions to nodes. Altering parameter datatypes for flexibility between games.     |
-| `MSBP`  | ✅   | ✅    | 1:1 reading and writing. Support for adding/editing colors, styles, and source files. Viewable metadata for tags and attributes. Utilized as optional metadata for configuration generation. |                                                                        |
+| Format  | Read | Write | Support |
+| --- | --- | --- | --- |
+| `MSBT` | ✅ | ✅ | 1:1 reading and writing across most sections. Full attribute (`ATR1`) decoding with configs, plus 1:1 tag decoding matching Nintendo's `.mstxt` format. |
+| `UMSBT` | ✅ | ✅ | 1:1 reading and writing. Access, add, insert, and delete `MSBT` files inside `UMSBT` archives. |
+| `MSBF` | ✅ | ✅ | 1:1 reading and writing of flowcharts (`FLW3`). Custom node definitions with names, descriptions, and flexible parameter datatype overrides per game. |
+| `MSBP` | ✅ | ✅ | 1:1 reading and writing. Add/edit colors, styles, and source files, inspect tag/attribute metadata, and generate game configs directly from `.msbp` files. |                                                                   
 
 # Documentation
 

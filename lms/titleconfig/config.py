@@ -40,7 +40,7 @@ class TitleConfig:
         "Animal Crossing New Leaf",
         "Nintendo Badge Arcade",
         "Pikmin 3 (Wii U)",
-        "Pikmin 3 (Switch)",
+        "Pikmin 3 Deluxe",
         "The Legend of Zelda A Link Between Worlds",
         "The Legend of Zelda Triforce Heros",
         "The Legend of Zelda Skyward Sword",

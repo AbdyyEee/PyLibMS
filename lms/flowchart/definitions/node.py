@@ -285,11 +285,12 @@ class LMS_BranchNode(LMS_BaseNode):
         self._parameter_type = parameter_type
         self._parameter_value = value
 
-    def set_definition(self, definition: NodeDefinition, **parameters: FieldValue) -> None:
+    def set_definition(self, definition: NodeDefinition, default_cases: bool = False, **parameters: FieldValue) -> None:
         """
         Alters the definition of the node.
 
         :param definition: the new NodeDefinition. None to clear the node of a definition.
+        :param default_cases: to utilize the nodes default case values.
         :param parameters: optional keyword arguments of parameters matching the definition.
         """
         if definition.type is not LMS_NodeType.BRANCH:
@@ -299,6 +300,9 @@ class LMS_BranchNode(LMS_BaseNode):
             fields = LMS_FieldMap.from_dict(parameters, definition.parameter_definitions)
         else:
             fields = LMS_FieldMap.create_default_map(definition.parameter_definitions)
+
+        if default_cases and definition.enum_options:
+            self.set_case_count(len(definition.enum_options))
 
         self._definition = definition
         self._condition_id = definition.id

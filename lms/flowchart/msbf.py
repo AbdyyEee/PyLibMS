@@ -419,13 +419,11 @@ class MSBF:
         for node in self:
             if isinstance(node, LMS_BranchNode):
                 for case, branch in node.branches.items():
-                    if branch is None:
-                        continue
                     if branch is to_delete:
-                        node.set_branch_case(case, branch.next_node)
+                        node.set_branch_case(case, new_next)
                 continue
 
-            if node.next_node == to_delete:
+            if node.next_node is to_delete:
                 node.set_next_node(new_next)
 
         del self._nodes[to_delete.id]

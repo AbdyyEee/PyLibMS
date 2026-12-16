@@ -1,6 +1,135 @@
-game: Pikmin 3 (Switch)
-# TODO: Game uses MSBF, add node definitions https://pikmintkb.com/wiki/MSBF_file_(Pikmin_3)
-nodes: {}
+game: Pikmin 3 Deluxe
+nodes:
+  global:
+    branch:
+      - id: 1
+        name: "CheckEnergyTank"
+        description: "Compares your juice count to the given value."
+        parameter_type: p32_0
+        enum_options:
+          0: "EnergyTank <= $energy_tank"
+          1: "EnergyTank > $energy_tank"
+        parameters:
+          - name: energy_tank
+            description: "Juice count to compare."
+      - id: 2
+        name: "CheckStoryProgress"
+        description: "Compares the current story progress to the given value."
+        parameter_type: p32_0
+        enum_options:
+          0: "StoryProgress <= $progress"
+          1: "StoryProgress > $progress"
+        parameters:
+          - name: progress
+            description: "Progress value to compare."
+      - id: 4
+        name: "SwitchGamemode"
+        description: "Branches based on which gamemode you're playing. (Side Stories counts as Mission)"
+        parameter_type: p32_1
+        enum_options:
+          0: "Story"
+          1: "Mission"
+          2: "Versus"
+      - id: 7
+        name: "IsStylusControls"
+        description: "Branches based on the control scheme. (Stylus Controls don't exist in Deluxe)"
+        parameter_type: p32_1
+        enum_options:
+          0: "Stylus Controls"
+          1: "Else"
+      - id: 8
+        name: "SwitchMultiplayer"
+        description: "Branches based on if you're in 2 player mode."
+        parameter_type: p32_0
+        enum_options:
+          0: "Singleplayer"
+          1: "Multiplayer"
+      - id: 9
+        name: "SwitchDifficulty"
+        description: "Branches based on what difficulty you're playing on."
+        parameter_type: p32_1
+        enum_options:
+          0: "Normal"
+          1: "Hard"
+          2: "Ultra-Spicy"
+      - id: 10
+        name: "SwitchControlScheme"
+        description: "Branches on which control scheme you're using."
+        parameter_type: p32_1
+        enum_options:
+          0: "Type 0"
+          1: "Type 1"
+          2: "Gyro Pointer Control"
+      - id: 11
+        name: "CheckGotMemo"
+        description: "Checks if you have the given Data File"
+        parameter_type: str
+        enum_options:
+          0: "False"
+          1: "True"
+        parameters:
+          - name: memo_id
+            datatype: str
+            description: "The four character Memo ID"
+    event:
+      - id: 0
+        name: "DemoPlay"
+        description: "Plays the given demo."
+        parameter_type: str
+        parameters:
+          - name: demo_name
+            description: "Name of the demo to play."
+      - id: 4
+        name: "DemoWaitEnd"
+        description: "Waits for the current demo to end before continuing"
+        parameter_type: str
+        parameters:
+          - name: param
+            description: "unknown"
+      - id: 31
+        name: "SetStoryProgress"
+        description: "Updates the story progress value, but only if the new value is higher than the current value."
+        parameter_type: p32_0
+        parameters:
+          - name: "progress"
+            description: "The new progress value."
+      - id: 32
+        name: "SetUnlockKoppad"
+        description: "Unlocks the Koppad."
+        parameter_type: p32_0
+      - id: 34
+        name: "HideHUD"
+        description: "Hides the game HUD."
+        parameter_type: p32_1
+        parameters:
+          - name: "animate"
+            datatype: bool
+            description: "If True, makes the HUD animate to move offscreen instead of just vanishing instantly."
+      - id: 37
+        name: "UnlockKoppadButton"
+        description: "Unlocks a button on the Koppad."
+        parameter_type: p32_0
+      - id: 42
+        name: "FadeIn"
+        description: "Fades the screen in from black over the given amount of frames."
+        parameter_type: p32_0
+        parameters:
+          - name: "fade_time"
+            description: "Time to fade in, in frames."
+      - id: 43
+        name: "FadeOut"
+        description: "Fades the screen to black over the given amount of frames."
+        parameter_type: p32_0
+        parameters:
+          - name: fade_time
+            description: "Time to fade to black, in frames."
+      - id: 59
+        name: "stub_59"
+        description: "Has no function in deluxe."
+        parameter_type: p32_1
+        parameters:
+          - name: param
+            description: "unknown"
 projects:
   global:
     colors:
@@ -332,13 +461,15 @@ projects:
         tag_index: 1
         parameters:
         - name: face
-          datatype: uint16
+          datatype: string
       - name: Size
         group_id: 0
         tag_index: 2
         parameters:
         - name: percent
           datatype: uint16
+        - name: size
+          datatype: string
       - name: Color
         group_id: 0
         tag_index: 3

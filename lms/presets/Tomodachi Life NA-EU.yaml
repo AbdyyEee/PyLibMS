@@ -53,6 +53,16 @@ nodes:
           Location: 5
         case_format: "Fork $case"
         parameter_type: string
+      - name: EvaluateMiiGender
+        id_overrides:
+          Touch: 11
+          Drama: 15
+        parameter_type: string
+        enum_options:
+          0: "Male"
+          1: "Female"
+        parameters:
+          - name: mii
     event:
       - id: 1
         name: WaitFrames
@@ -173,14 +183,6 @@ nodes:
               29: Custom29
   Drama:
     branch:
-      - id: 15
-        name: EvaluateMiiGender
-        parameter_type: string
-        enum_options:
-          0: "Male"
-          1: "Female"
-        parameters:
-          - name: Mii
       - id: 16
         name: EvaluateLayoutResult
         parameter_type: string
@@ -213,6 +215,13 @@ nodes:
   SongDance: {}
   Touch:
     branch:
+      - id: 7
+        name: IsMiiTraveler
+        description: "Checks if the Mii is a traveler."
+        parameter_type: p32_1
+        enum_options:
+          0: "true"
+          1: "false"
       - id: 16
         name: MiiHasPhrase
         parameter_type: p32_1
@@ -228,7 +237,7 @@ nodes:
               2: Nervous_Phrase
               3: Despond_Phrase
               4: Worried_Phrase
-      - id: 22
+      - id: 25
         name: IsProblemActive
         description: "Evaluates whether a problem is active."
         parameter_type: string
@@ -239,15 +248,19 @@ nodes:
           - name: problem
             description: "Name of the problem status."
       - id: 30
-        name: EvaluateMiiRelationshipScore
+        name: CheckMiiRelationshipScore
         parameter_type: p32_1
         enum_options:
-          0: "Status.BEST (80+)"
-          1: "Status.GOOD (60-79)"
-          2: "Status.AVERAGE (40-59)"
-          3: "Status.POOR (20-39)"
-          4: "Status.TERRIBLE (0-19)"
+          0: "BEST (80+)"
+          1: "GOOD (60-79)"
+          2: "AVERAGE (40-59)"
+          3: "POOR (20-39)"
+          4: "TERRIBLE (0-19)"
     event:
+      - id: 8
+        name: EventEnd
+        description: "End an event, most often used from a branch selector."
+        parameter_type: string
       - id: 58
         name: SetupButtonPrompt
         description: "Set up button options on screen. Each button seperated by a pagebreak tag."
@@ -256,10 +269,44 @@ nodes:
         parameters:
           - name: var
             description: "The variable to store the button index that was clicked."
-      - id: 8
-        name: EventEnd
-        description: "End an event, most often used from a branch selector."
-        parameter_type: string
+      - id: 83
+        name: PlayToolScene
+        description: "Play the scene involving this tool."
+        parameter_type: p32_1
+        parameters:
+          - name: tool
+            description: "Name of the tool."
+            datatype: enum
+            enum_members:
+              0: MusicBox
+              1: InstantCamera
+              2: InstantCameraAlt
+              3: TravelTicket
+              4: BathSet
+              5: Fan
+              6: HypnosisSet
+              7: FryingPan
+              8: Mobile
+              9: Kaleidoscope
+              10: ARCamera
+              11: SlidePuzzle
+              12: SewingMachine
+              13: HairDyeSpray
+              14: AgeOMatic
+              15: Swing
+              16: BathSetTraveler
+              17: KidOMatic
+      - id: 116
+        name: SetTravelDestination
+        description: "Sets the Mii travel destination."
+        parameter_type: p32_1
+        parameters:
+          - name: destination
+            description: "The travel destination."
+            datatype: enum
+            enum_members:
+              0: normal
+              1: outer_space
 projects:
   global:
     colors:

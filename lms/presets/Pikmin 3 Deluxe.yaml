@@ -79,9 +79,30 @@ nodes:
         parameters:
           - name: demo_name
             description: "Name of the demo to play."
+      - id: 1
+        name: "DemoPlayDRC"
+        description: "Plays the given demo on the Koppad."
+        parameter_type: str
+        parameters:
+          - name: demo_name
+            description: "Name of the demo to play."
+      - id: 2
+        name: "DemoWaitTrigger"
+        description: "Waits for a given demo trigger to fire before continuing. Leave string empty for any trigger."
+        parameter_type: str
+        parameters:
+          - name: label
+            description: "Name of the trigger, leave empty for any."
+      - id: 3
+        name: "DemoAdvanceTrigger"
+        description: "Disables looping on the given trigger, leave name empty for current trigger."
+        parameter_type: str
+        parameters:
+          - name: label
+            description: "Name of the trigger, leave empty for current trigger."
       - id: 4
         name: "DemoWaitEnd"
-        description: "Waits for the current demo to end before continuing"
+        description: "Waits for the current demo to end before continuing."
         parameter_type: str
         parameters:
           - name: param
@@ -94,7 +115,7 @@ nodes:
           - name: "progress"
             description: "The new progress value."
       - id: 32
-        name: "SetUnlockKoppad"
+        name: "UnlockKoppad"
         description: "Unlocks the Koppad."
         parameter_type: p32_0
       - id: 34
@@ -106,9 +127,20 @@ nodes:
             datatype: bool
             description: "If True, makes the HUD animate to move offscreen instead of just vanishing instantly."
       - id: 37
-        name: "UnlockKoppadButton"
-        description: "Unlocks a button on the Koppad."
-        parameter_type: p32_0
+        name: "InstallKoppadApp"
+        description: "Unlocks a menu button on the Koppad, and plays it's install animation."
+        parameter_type: p32_1
+        parameters:
+          - name: app_id
+            datatype: enum
+            description: "ID of the app to install."
+            enum_members:
+              0: Map
+              1: Fruit_File
+              2: Pikmin_Info
+              3: Exploration_Notes
+              4: Camera
+              5: Piklopedia
       - id: 42
         name: "FadeIn"
         description: "Fades the screen in from black over the given amount of frames."
@@ -123,6 +155,21 @@ nodes:
         parameters:
           - name: fade_time
             description: "Time to fade to black, in frames."
+      - id: 48
+        name: "GetMemo"
+        description: "Awards the given data file, and shows it onscreen."
+        parameter_type: str
+        parameters:
+          - name: memo_id
+            description: "The data file's ID (4 characters)."
+      - id: 54
+        name: "DisableDemoCulling"
+        description: "Sets whether to disable culling of non DemoCast actors."
+        parameter_type: p32_1
+        parameters:
+          - name: "disable_culling"
+            datatype: bool
+            description: "If True, disables the culling on non DemoCast actors, otherwise enables it."
       - id: 59
         name: "stub_59"
         description: "Has no function in deluxe."
@@ -130,6 +177,30 @@ nodes:
         parameters:
           - name: param
             description: "unknown"
+      - id: 60
+        name: "EnableRunEventsDuringSkip"
+        description: "Makes flowchart events run even when skipping a demo. Disabled by default."
+        parameter_type: p32_1
+      - id: 61
+        name: "DisableRunEventsDuringSkip"
+        description: "Makes flowchart events not run when skipping a demo. This is the default behaviour."
+        parameter_type: p32_1
+      - id: 66
+        name: "WaitInstallKoppadApp"
+        description: "Waits for the animation of installing the app to complete."
+        parameter_type: p32_1
+        parameters:
+          - name: app_id
+            datatype: enum
+            description: "ID of the app installing."
+            enum_members:
+              0: Map
+              1: Fruit_File
+              2: Pikmin_Info
+              3: Exploration_Notes
+              4: Camera
+              5: Piklopedia
+      
 projects:
   global:
     colors:

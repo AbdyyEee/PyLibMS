@@ -46,7 +46,7 @@ nodes:
           - name: chance_3
             description: "Chance for the event to occur as a %."
       - name: Fork
-        description: "Fork node for simualtonous execution of actions."
+        description: "Fork node for simultaneous execution of actions."
         id_overrides:
           Drama: 5
           House: 5
@@ -99,8 +99,9 @@ nodes:
       - name: PlaySE
         description: "Play a sound effect by its name in a group."
         id_overrides:
-          Drama: 96
           SongDance: 58
+          Drama: 96
+          Touch: 135
         parameter_type: string
         parameters:
           - name: name
@@ -122,6 +123,7 @@ nodes:
         id_overrides:
           House: 32
           Location: 36
+          Touch: 36
           SongDance: 38
           Drama: 44
         parameter_type: string
@@ -226,6 +228,16 @@ nodes:
               2: Nervous_Phrase
               3: Despond_Phrase
               4: Worried_Phrase
+      - id: 22
+        name: IsProblemActive
+        description: "Evaluates whether a problem is active."
+        parameter_type: string
+        enum_options:
+          0: "false"
+          1: "true"
+        parameters:
+          - name: problem
+            description: "Name of the problem status."
       - id: 30
         name: EvaluateMiiRelationshipScore
         parameter_type: p32_1
@@ -235,8 +247,6 @@ nodes:
           2: "Status.AVERAGE (40-59)"
           3: "Status.POOR (20-39)"
           4: "Status.TERRIBLE (0-19)"
-        parameters:
-          - name: Parameter
     event:
       - id: 58
         name: SetupButtonPrompt
@@ -246,6 +256,10 @@ nodes:
         parameters:
           - name: var
             description: "The variable to store the button index that was clicked."
+      - id: 8
+        name: EventEnd
+        description: "End an event, most often used from a branch selector."
+        parameter_type: string
 projects:
   global:
     colors:

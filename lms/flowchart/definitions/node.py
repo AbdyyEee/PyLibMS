@@ -370,22 +370,31 @@ class LMS_BranchNode(LMS_BaseNode):
         if self.definition is not None:
             definition: NodeDefinition = self.definition
 
+            # Handle enum options here
+            # If compress_shared_references is on, merge the labels correctly
             if definition.enum_options:
-                for case, branch in self._branches.items():
-                    case_format = definition.enum_options.get(
-                        case,
-                        None,
-                    )
+                if compress_shared_references:
+                    for branch, cases in case_map.items():
+                        labels = []
+                        for case in cases:
+                            if (case_format := definition.enum_options.get(case)) is None:
+                                labels.append(f"Case {case}")
+                            else:
+                                labels.append(self._format_case_message(case, case_format))
 
-                    if case_format is None:
-                        formatted_message = f"Case {case}"
-                    else:
-                        formatted_message = self._format_case_message(case, case_format)
+                        result.append(LMS_CaseOptions(tuple(cases), ", ".join(labels), branch))
+                else:
+                    for case, branch in self._branches.items():
+                        if (case_format := definition.enum_options.get(case)) is None:
+                            formatted_message = f"Case {case}"
+                        else:
+                            formatted_message = self._format_case_message(case, case_format)
 
-                    result.append(LMS_CaseOptions((case,), formatted_message, branch))
+                        result.append(LMS_CaseOptions((case,), formatted_message, branch))
 
                 return tuple(result)
 
+            # Custom format templates with parameters
             if definition.case_format is not None:
                 if compress_shared_references:
                     for branch, cases in case_map.items():
@@ -402,6 +411,7 @@ class LMS_BranchNode(LMS_BaseNode):
 
                 return tuple(result)
 
+        # Normal case messages
         if compress_shared_references:
             for branch, cases in case_map.items():
                 case_message = (

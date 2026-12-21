@@ -149,7 +149,6 @@ nodes:
         parameter_type: enum
         parameters:
           - name: expression
-            datatype: enum
             enum_members:
               0: Normal
               1: Smile
@@ -230,7 +229,6 @@ nodes:
           1: "false"
         parameters:
           - name: phrase
-            datatype: enum
             enum_members:
               0: Catchphrase
               1: Good_Phrase
@@ -276,7 +274,6 @@ nodes:
         parameters:
           - name: tool
             description: "Name of the tool."
-            datatype: enum
             enum_members:
               0: MusicBox
               1: InstantCamera
@@ -303,10 +300,9 @@ nodes:
         parameters:
           - name: destination
             description: "The travel destination."
-            datatype: enum
             enum_members:
-              0: normal
-              1: outer_space
+              0: Normal
+              1: OuterSpace
 projects:
   global:
     colors:

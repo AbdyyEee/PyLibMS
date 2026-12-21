@@ -146,7 +146,7 @@ nodes:
           Touch: 43
           Location: 43
           Drama: 51
-        parameter_type: p32_1
+        parameter_type: enum
         parameters:
           - name: expression
             datatype: enum
@@ -218,13 +218,13 @@ nodes:
       - id: 7
         name: IsMiiTraveler
         description: "Checks if the Mii is a traveler."
-        parameter_type: p32_1
+        parameter_type: enum
         enum_options:
           0: "true"
           1: "false"
       - id: 16
         name: MiiHasPhrase
-        parameter_type: p32_1
+        parameter_type: enum
         enum_options:
           0: "true"
           1: "false"
@@ -249,7 +249,7 @@ nodes:
             description: "Name of the problem status."
       - id: 30
         name: CheckMiiRelationshipScore
-        parameter_type: p32_1
+        parameter_type: enum
         enum_options:
           0: "BEST (80+)"
           1: "GOOD (60-79)"
@@ -272,7 +272,7 @@ nodes:
       - id: 83
         name: PlayToolScene
         description: "Play the scene involving this tool."
-        parameter_type: p32_1
+        parameter_type: enum
         parameters:
           - name: tool
             description: "Name of the tool."
@@ -299,7 +299,7 @@ nodes:
       - id: 116
         name: SetTravelDestination
         description: "Sets the Mii travel destination."
-        parameter_type: p32_1
+        parameter_type: enum
         parameters:
           - name: destination
             description: "The travel destination."

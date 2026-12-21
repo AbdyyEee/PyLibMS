@@ -276,7 +276,7 @@ class LMS_BranchNode(LMS_BaseNode):
 
         verify_parameter_structure(value, parameter_type)
 
-        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.PARAM_32_1):
+        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.ENUM):
             verify_number_from_datatype(value, LMS_DataType.UINT32)
         elif parameter_type is not LMS_NodeParameterType.STRING:
             for i, parameter in enumerate(value):
@@ -542,7 +542,7 @@ class LMS_EventNode(LMS_BaseNode):
 
         verify_parameter_structure(value, parameter_type)
 
-        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.PARAM_32_1):
+        if parameter_type in (LMS_NodeParameterType.PARAM_32_0, LMS_NodeParameterType.ENUM):
             verify_number_from_datatype(value, LMS_DataType.UINT32)
         elif parameter_type is not LMS_NodeParameterType.STRING:
             for i, parameter in enumerate(value):
@@ -704,7 +704,7 @@ def verify_parameter_structure(
 
 def get_default_parameter(parameter_type: LMS_NodeParameterType) -> str | int | tuple:
     match parameter_type:
-        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
+        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.ENUM:
             default = 0
         case LMS_NodeParameterType.STRING:
             default = ""

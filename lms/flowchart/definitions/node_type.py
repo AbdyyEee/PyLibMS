@@ -10,7 +10,7 @@ PARAMETER_ALIASES = {
     "p8_8_16": "PARAM_8_8_16",
     "p8_8_8_8": "PARAM_8_8_8_8",
     "str": "STRING",
-    "p32_1": "PARAM_32_1",
+    "p32_1": "ENUM",
 }
 
 
@@ -50,6 +50,8 @@ class LMS_NodeParameterType(IntEnum):
     PARAM_8_8_16 = 0x3
     PARAM_8_8_8_8 = 0x4
     STRING = 0x5
+    ENUM = 0x6
+    # For enum fallback
     PARAM_32_1 = 0x6
     NONE = 0xFF
 
@@ -81,7 +83,7 @@ class LMS_NodeParameterType(IntEnum):
                 LMS_DataType.UINT8,
                 LMS_DataType.UINT8,
             ),
-            LMS_NodeParameterType.PARAM_32_1: (LMS_DataType.UINT32,),
+            LMS_NodeParameterType.ENUM: (LMS_DataType.UINT32,),
         }[self]
 
     @property
@@ -97,7 +99,7 @@ class LMS_NodeParameterType(IntEnum):
             LMS_NodeParameterType.PARAM_16_8_8: 3,
             LMS_NodeParameterType.PARAM_8_8_8_8: 4,
             LMS_NodeParameterType.STRING: 1,
-            LMS_NodeParameterType.PARAM_32_1: 1,
+            LMS_NodeParameterType.ENUM: 1,
         }[self]
 
     @property
@@ -113,7 +115,7 @@ class LMS_NodeParameterType(IntEnum):
             LMS_NodeParameterType.PARAM_16_8_8: tuple,
             LMS_NodeParameterType.PARAM_8_8_8_8: tuple,
             LMS_NodeParameterType.STRING: str,
-            LMS_NodeParameterType.PARAM_32_1: int,
+            LMS_NodeParameterType.ENUM: int,
         }[self]
 
     @classmethod

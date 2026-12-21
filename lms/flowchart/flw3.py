@@ -233,7 +233,7 @@ def evaluate_node_parameter(
     else:
         # Default parameter reading
         match parameter_type:
-            case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
+            case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.ENUM:
                 return reader.read_uint32()
             case LMS_NodeParameterType.PARAM_16_16:
                 return reader.read_uint16(), reader.read_uint16()
@@ -423,7 +423,7 @@ def write_node_parameter(
         return
 
     match parameter_type:
-        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.PARAM_32_1:
+        case LMS_NodeParameterType.PARAM_32_0 | LMS_NodeParameterType.ENUM:
             writer.write_uint32(value)
         case LMS_NodeParameterType.PARAM_16_16:
             writer.write_uint16(value[0])

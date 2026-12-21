@@ -76,6 +76,9 @@ nodes:
         id_overrides:
           SongDance: 2
           Touch: 2
+          Drama: 3
+          House: 3
+          Location: 3
         parameter_type: string
         parameters:
           - name: expression
@@ -106,6 +109,15 @@ nodes:
             description: "Frames (out of 30fps) to wait before displaying/saying the message."
           - name: "post_delay"
             description: "Frames (out of 30fps) to wait after displaying/saying the message."
+      - name: DynamicMessage
+        description: Displays a MSBT message from the index stored in the variable.
+        id_overrides:
+          Touch: 49
+          Drama: 55
+        parameter_type: string
+        parameters:
+          - name: variable
+            description: "The variable. Optional pre_delay and post_delay after."
       - name: PlaySE
         description: "Play a sound effect by its name in a group."
         id_overrides:
@@ -149,6 +161,7 @@ nodes:
         parameter_type: enum
         parameters:
           - name: expression
+            datatype: enum
             enum_members:
               0: Normal
               1: Smile
@@ -180,6 +193,25 @@ nodes:
               27: Custom27
               28: Custom28
               29: Custom29
+      - name: RandomizeMessageRange
+        description: "Randomizes messages from a select range in a MSBT."
+        id_overrides:
+          Drama: 6
+          Touch: 114
+        next_node_dependency: true
+        parameter_type: string
+        parameters:
+          - name: variables
+            description: "List of comma seperated variables (defining how many messages to randomize). Next two nodes define the range."
+      - name: FadeScreen
+        description: "Fades a screen in or out."
+        id_overrids:
+          House: 8
+          Drama: 12
+        parameter_type: string
+        parameters:
+          - name: arguments
+            description: "Fade arguments. Usually follows (In/Out, U/L, r, g, b, a)"
   Drama:
     branch:
       - id: 16
@@ -229,6 +261,7 @@ nodes:
           1: "false"
         parameters:
           - name: phrase
+            datatype: enum
             enum_members:
               0: Catchphrase
               1: Good_Phrase
@@ -267,6 +300,13 @@ nodes:
         parameters:
           - name: var
             description: "The variable to store the button index that was clicked."
+      - id: 59
+        name: DynamicButtonPrompt
+        description: "Set up button options on screen dynamically from a variable."
+        parameter_type: string
+        parameters:
+          - name: variables
+            description: "The defined variables. The first one must be the index of the button prompt, second one stores the button index clicked."
       - id: 83
         name: PlayToolScene
         description: "Play the scene involving this tool."
@@ -274,6 +314,7 @@ nodes:
         parameters:
           - name: tool
             description: "Name of the tool."
+            datatype: enum
             enum_members:
               0: MusicBox
               1: InstantCamera
@@ -300,9 +341,10 @@ nodes:
         parameters:
           - name: destination
             description: "The travel destination."
+            datatype: enum
             enum_members:
-              0: Normal
-              1: OuterSpace
+              0: normal
+              1: outer_space
 projects:
   global:
     colors:

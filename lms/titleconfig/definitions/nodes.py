@@ -136,8 +136,11 @@ class NodeDefinition:
             if datatype_from_dict is None:
                 if parameter_type is LMS_NodeParameterType.STRING:
                     datatype_from_dict = LMS_DataType.STRING
+                elif enum_members:
+                    datatype_from_dict = LMS_DataType.ENUM
                 else:
                     datatype_from_dict = parameter_type.sliced_datatype[i]
+
                 definition = FieldDefinition(
                     parameter["name"], parameter_description, datatype_from_dict, enum_members
                 )

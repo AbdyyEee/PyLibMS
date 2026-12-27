@@ -128,7 +128,7 @@ class LMS_Field:
         self._value = value
 
     def __repr__(self):
-        if self.datatype is LMS_DataType.LIST:
+        if self.datatype is LMS_DataType.ENUM:
             return f"LMS_Field(value={self._value!r}, list_items={self.enum_members!r})"
 
         return f"LMS_Field(value={self._value!r}, type={self.datatype!r})"
@@ -155,7 +155,7 @@ class LMS_Field:
 
     @property
     def enum_members(self) -> list[str]:
-        """The list items bound to the field instance. Only is valid for ``LMS_Datatype.LIST`` values."""
+        """The list items bound to the field instance. Only is valid for ``LMS_Datatype.ENUM`` values."""
         return self._definition.enum_members
 
     @value.setter
